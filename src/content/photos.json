@@ -1,0 +1,65 @@
+{
+  "ribbon-bouquet": {
+    "alt": "Pink roses, burgundy blooms and eucalyptus wrapped in paper and tied with a burgundy ribbon",
+    "width": 1600,
+    "height": 2386,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/f4N8DFiotlw"
+  },
+  "blush-burgundy": {
+    "alt": "Hand-tied bouquet of pink roses, red roses and eucalyptus",
+    "width": 1600,
+    "height": 2536,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/kK02K5CYZW0"
+  },
+  "red-roses": {
+    "alt": "Round bouquet of long red roses",
+    "width": 1600,
+    "height": 1066,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/VQy5q2KRIgY"
+  },
+  "rose-bag": {
+    "alt": "Deep red roses in a white box tied with a red ribbon",
+    "width": 1600,
+    "height": 2400,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/HvPARWnIEhU"
+  },
+  "vase-orange": {
+    "alt": "Orange and pink roses with greenery in a clear glass vase",
+    "width": 1600,
+    "height": 2064,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/oKTbuBOyz_E"
+  },
+  "bridal-white": {
+    "alt": "White bouquet with a long white ribbon resting on a carved chair",
+    "width": 1600,
+    "height": 2396,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/mcHcSEI77NU"
+  },
+  "bridal-red": {
+    "alt": "Bride holding a bouquet of red, pink and burgundy flowers",
+    "width": 1600,
+    "height": 2400,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/295NLwGdrKM"
+  },
+  "table-flowers": {
+    "alt": "Low table arrangement of yellow, orange and purple flowers beside candles",
+    "width": 1600,
+    "height": 2400,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/4l-2Ii37hz0"
+  },
+  "florist-hands": {
+    "alt": "Florist in an apron holding a bunch of white ranunculus",
+    "width": 1600,
+    "height": 2400,
+    "placeholder": true,
+    "source": "https://unsplash.com/photos/8vsLtu3FyWA"
+  }
+}
