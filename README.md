@@ -75,8 +75,8 @@ The picture is a 3D render made in the browser. The page says so beside it. The 
 5. **Designer menu.** Check that you can make everything on the `/design` menu, then set `designerConfirmed` to `true` in `site.json`.
 6. **Pictures.** Check that you can make what each one shows. They can go live as they are.
 7. **Domain.** `sefloral.com` and `www.sefloral.com` are set in `site.json` and `wrangler.json`. If the address changes, update both files. Add the domain to the same Cloudflare account before the first deploy.
-8. **Spam check.** Create a Cloudflare Turnstile widget. Put its public key in `turnstileSiteKey` and its secret in the Worker: `npx wrangler secret put TURNSTILE_SECRET_KEY --env production`.
-9. **Email.** Verify your sending domain in Resend. Set `EMAIL_FROM` and `LEAD_EMAIL` in `wrangler.json`, then `npx wrangler secret put RESEND_API_KEY --env production`.
+8. **Spam check.** Create a Cloudflare Turnstile widget. Put its public key in `turnstileSiteKey` and its secret in `.env.secrets`.
+9. **Email.** Verify your sending domain in Resend. `EMAIL_FROM` and `LEAD_EMAIL` are set to `hello@sefloral.com` in `wrangler.json`. Put a Resend API key in `.env.secrets` (`RESEND_API_KEY=` and `TURNSTILE_SECRET_KEY=`, one per line; Git ignores it). With both filled in, run `npx wrangler secret bulk .env.secrets --env production`. Never put either key in `wrangler.json`.
 10. **Publish.** `npm run deploy`, then send yourself one real request with each reply method.
 
 The production rate limit uses `namespace_id` 1005. It must be unique among the Workers in your Cloudflare account.

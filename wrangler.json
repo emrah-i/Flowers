@@ -38,8 +38,11 @@
       "vars": {
         "ENVIRONMENT": "production",
         "SITE_URL": "https://sefloral.com",
-        "EMAIL_FROM": "",
-        "LEAD_EMAIL": ""
+        "EMAIL_FROM": "SE Floral <hello@sefloral.com>",
+        "LEAD_EMAIL": "hello@sefloral.com"
+      },
+      "secrets": {
+        "required": ["RESEND_API_KEY", "TURNSTILE_SECRET_KEY"]
       },
       "ratelimits": [
         {
