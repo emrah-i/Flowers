@@ -1,7 +1,9 @@
 [
   { "id": "hand-tied", "name": "Hand-Tied Bouquet", "from": 65, "photo": "hand-tied", "line": "Mixed seasonal flowers in the colors you choose, wrapped and ready to give." },
+  { "id": "round-wrap", "name": "Round-Wrapped Bouquet", "from": 65, "photo": "round-wrap", "line": "Mixed flowers in soft paper with one smooth, round edge and a satin bow." },
   { "id": "roses", "name": "Long-Stem Roses", "from": 95, "photo": "long-stem-roses", "line": "A dozen or more, in red, white, or blush, tied in a tight round." },
   { "id": "rose-box", "name": "Rose Box", "from": 140, "photo": "rose-box", "line": "Roses set close together in a keepsake box with a ribbon. No vase needed." },
+  { "id": "basket", "name": "Flower Basket", "from": 120, "photo": "basket", "line": "Flowers spilling over the rim of a woven basket, with a ribbon around it." },
   { "id": "vase", "name": "Vase Arrangement", "from": 85, "photo": "vase", "line": "Arranged in glass, so it goes straight onto the table." },
   { "id": "engagement", "name": "Engagement Bouquet", "from": 120, "photo": "engagement", "line": "White flowers and a long ribbon, for the evening you meet her family." },
   { "id": "bridal", "name": "Bridal Bouquet", "from": 195, "photo": "bridal", "line": "Designed around your dress and your day, with a matching boutonniere." }

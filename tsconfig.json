@@ -23,6 +23,7 @@
     ],
     "noEmit": true
   },
+  "exclude": ["**/* 2.*"],
   "include": [
     "src",
     "tests",

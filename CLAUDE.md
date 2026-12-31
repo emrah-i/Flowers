@@ -16,12 +16,16 @@ Single-page SolidJS site on a Hono Cloudflare Worker. Setup, content and launch 
 - `/design`, the bouquet designer, is linked across the home page at the owner’s request. Search engines may list it.
 - The designer’s live picture and saved pictures always carry the SE monogram and sefloral.com.
 - Every flower picture on the home page is a render of something on the designer’s menu, and the page says so. Match each one to the words beside it.
+- The hero opens with one of the three flowers people like best (roses, tulips, lilies), a different one each day, and shows the other two next. They come first in `heroes.json`. The build makes a home page for each in `/start`, and the Worker serves the day’s at `/`. Pick in `src/shared/daily.ts`, never in the browser, which would flash the wrong one.
 - Links within the home page scroll there with `src/lib/motion.ts` and leave the address alone.
 - `Fold.tsx` opens and closes smoothly. Use it instead of a bare `details`.
 - Saved links hold `src/shared/design.ts` ids. Never rename one. If the code’s format has to change, start it with a new number and keep reading the old one.
+- `src/content/availability.json` decides what customers can pick, and `designer.md` explains every choice. Update both with the menu. To drop a choice, switch it off instead of deleting it.
+- The cone wrap and the cascade are drawn without a stand, so nobody expects one with them.
 - The home page must not import `design.ts` or `src/designer/`, which would make every visitor download them.
 - The designer’s picture must look like a photo, not a drawing. The same design and `seed` must always paint the same bouquet. The free view shows every side, so check changes up close from the front, back, sides and above: petals must not cut through each other, and nothing may float.
-- The ribbon is the signature: under headings, joining the rings, and tied around the form.
+- The ribbon is the signature: under headings, joining the rings, across the page above the form, and tied around it.
+- Sections fade into each other instead of ending in a hard edge. Parts further down come in with `data-reveal` or `data-draw`. Loose rose petals (never a shape that reads as a heart) and the hero’s tint take the color of the bouquet showing (`tone` in `heroes.json`). The page must stay complete without scripts, and still for people who prefer less motion.
 
 ## Before you finish
 

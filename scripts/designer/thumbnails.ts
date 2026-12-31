@@ -1,9 +1,10 @@
 /** Sets up each small picture for the menus. Runs in the browser that thumbnails.mjs opens. */
-import { alongside, applyLook, balance, boxShapes, encode, extras, fillers, firstDesign, flowers, greens, lookFits, looks, papers, plain, ribbons, ribbonSizes, settle, ties, types, withType, type ColorId, type Design, type FlowerId, type TypeId } from '../../src/shared/design';
+import menu from '../../src/content/bouquets.json';
+import { alongside, applyLook, balance, basketShapes, boxFinishes, boxShapes, cords, encode, extras, fillers, firstDesign, flowers, frills, greens, handles, lookFits, looks, papers, plain, ribbons, ribbonSizes, settle, ties, types, vaseFinishes, vaseShapes, weaves, withType, wrapShapes, type ColorId, type Design, type FlowerId, type TypeId } from '../../src/shared/design';
 import { colorIds, toLinear } from '../../src/designer/scene/assets';
-import { cardSurface, clothSurface, compose, kinds, leaf, metal, pearly, petal, stone, type Bouquet, type Piece } from '../../src/designer/scene/bouquet';
-import { add, unit, type Vec } from '../../src/designer/scene/math';
-import { place, still } from '../../src/designer/scene/shapes';
+import { cardSurface, clothSurface, compose, kinds, leaf, metal, pearly, petal, stiffness, stone, type Bouquet, type Piece } from '../../src/designer/scene/bouquet';
+import { add, cross, unit, type Vec } from '../../src/designer/scene/math';
+import { place, sheet, still } from '../../src/designer/scene/shapes';
 import { gather, Studio, type Ready } from '../../src/designer/scene/studio';
 import * as made from '../../src/designer/scene/wrap';
 
@@ -41,10 +42,10 @@ const sprig = (id: Exclude<typeof greens[number]['id'] | typeof fillers[number][
   [{ shape: id, surface: leaf, copies: place([-.12, -.5, 0], unit([.22, 1, .2]), .6, 1, [0, 1, 1, 0]) }], [[-.3, -.46, 0], [.3, -.46, 0], [-.3, .5, .1], [.35, .5, .1]], 1);
 
 function bow(ribbon: Design['ribbon']): Bouquet {
-  const twine = ribbon === 'twine';
-  const cloth = clothSurface(ribbon, 'rose');
-  const stiff = { satin: .45, velvet: .6, organza: .75, grosgrain: .8, twine: .5 }[ribbon];
-  return alone([{ shape: made.bow(2, { width: .8, twine, stiff }, 9, 1.9), surface: cloth, copies: still() }], [[-1.9, 0, 0], [1.9, 0, 0], [0, 1, 0], [0, -1.9, 0]], 3);
+  const twine = cords.includes(ribbon);
+  const cloth = clothSurface(ribbon, ribbon === 'lace' ? 'white' : 'rose');
+  const stiff = stiffness[ribbon];
+  return alone([{ shape: made.bow(2, { width: .8, twine, strands: ribbon === 'raffia' ? 7 : undefined, stiff }, 9, 1.9), surface: cloth, copies: still() }], [[-1.9, 0, 0], [1.9, 0, 0], [0, 1, 0], [0, -1.9, 0]], 3);
 }
 /** Close to the tie of a wrapped bouquet. */
 function tied(tie: Design['tie'], ribbonSize: Design['ribbonSize'] = 'classic', whole = false): Bouquet {
@@ -94,15 +95,19 @@ function extra(id: Design['extras'][number]): Bouquet {
 }
 
 const base: Design = { ...firstDesign, ...plain, type: 'wrapped', size: 1, seed: 4, extras: [] };
-const best: Record<TypeId, number> = { wrapped: 0, grand: 1, box: 3, round: 2, garden: 3, cascade: 2, arm: 0, posy: 3, boutonniere: 0, corsage: 0 };
-const paperColors: Partial<Record<Design['paper'], [Design['paperColor'], Design['liner'], Design['ribbonColor']]>> = { matte: ['blush', 'white', 'rose'], edged: ['white', 'white', 'navy'], gilded: ['black', 'black', 'champagne'], tissue: ['lavender', 'white', 'lavender'], mesh: ['champagne', 'white', 'champagne'], film: ['white', 'white', 'blush'], kraft: ['ivory', 'white', 'ivory'] };
+const best: Record<TypeId, number> = { wrapped: 0, grand: 1, box: 3, basket: 0, round: 2, garden: 3, cascade: 2, arm: 0, posy: 3, boutonniere: 0, corsage: 0, single: 1, vase: 0 };
+const paperColors: Partial<Record<Design['paper'], [Design['paperColor'], Design['liner'], Design['ribbonColor']]>> = { matte: ['blush', 'white', 'rose'], edged: ['white', 'white', 'navy'], gilded: ['black', 'black', 'champagne'], tissue: ['lavender', 'white', 'lavender'], mesh: ['champagne', 'white', 'champagne'], film: ['white', 'white', 'blush'], kraft: ['ivory', 'white', 'ivory'], tweed: ['white', 'white', 'black'],
+  'two-tone': ['rose', 'ivory', 'ivory'], frosted: ['blush', 'white', 'white'], pearl: ['champagne', 'white', 'white'], dots: ['red', 'white', 'white'], newsprint: ['white', 'white', 'black'], burlap: ['white', 'white', 'white'], lace: ['white', 'blush', 'white'] };
+/** Any design made of one flower, so the picture is about what holds it. */
+const plainly = (flower: FlowerId, color: ColorId, stems: number, rest: Partial<Design>) => compose(settle({ ...base, green: 'none', filler: 'none', parts: [{ flower, color, stems }], ...rest }));
+const basketOf = (rest: Partial<Design>) => plainly('rose', 'blush', 16, { type: 'basket', handle: 'none', ribbon: 'satin', ribbonColor: 'ivory', tie: 'bow', ...rest });
 
 function* shots(): Generator<Shot> {
   for (const type of types) yield [`type-${type.id}`, withoutTable(compose(withType(applyLook(base, best[type.id]), type.id))), 200, 235];
   for (const index of looks.keys()) yield [`look-${index}`, withoutTable(compose(applyLook(lookFits(base, index) ? base : { ...base, type: 'grand' }, index))), 200, 235];
   for (const { id, colors } of flowers) for (const color of colors) yield [`bloom-${id}-${color}`, bloom(id, color), 160, 160];
   for (const { id } of [...greens, ...fillers]) if (id !== 'none') yield [`sprig-${id}`, sprig(id), 160, 160];
-  for (const { id } of papers) if (id !== 'none') {
+  for (const { id } of papers) if (id !== 'none' && id !== 'vase') {
     const [paperColor, liner, ribbonColor] = paperColors[id] ?? ['white', 'white', 'rose'];
     yield [`paper-${id}`, withoutTable(compose(settle(balance({ ...base, size: 0, green: 'none', filler: 'none', parts: [{ flower: 'rose', color: 'white', stems: 8 }], paper: id, paperColor, liner, ribbonColor })))), 160, 160];
   }
@@ -110,6 +115,20 @@ function* shots(): Generator<Shot> {
   for (const { id } of ties) yield [`tie-${id}`, tied(id), 160, 160];
   for (const { id } of ribbonSizes) yield [`width-${id}`, tied('bow', id, true), 160, 160];
   for (const { id } of boxShapes) yield [`box-${id}`, withoutTable(compose(settle(balance({ ...applyLook(base, 1), type: 'box', size: 1, boxShape: id })))), 160, 160];
+  const boxOf = (rest: Partial<Design>) => plainly('rose', 'blush', 20, { type: 'box', ribbon: 'satin', ribbonColor: 'white', tie: 'bow', ...rest });
+  for (const { id } of boxFinishes) yield [`finish-${id}`, withoutTable(boxOf({ boxFinish: id, boxShape: 'square', paperColor: 'merlot' })), 160, 160];
+  const vaseOf = (rest: Partial<Design>) => plainly('rose', 'blush', 14, { type: 'vase', ribbon: 'satin', ribbonColor: 'white', tie: 'bow', ...rest });
+  for (const { id } of vaseShapes) yield [`vase-${id}`, withoutTable(vaseOf({ vaseShape: id })), 160, 160];
+  for (const { id } of vaseFinishes) yield [`glaze-${id}`, withoutTable(vaseOf({ vaseShape: 'bowl', vaseFinish: id })), 160, 160];
+  for (const { id } of frills) if (id !== 'none') yield [`frill-${id}`, withoutTable(plainly('rose', 'red', 14, { frill: id, wrapShape: 'smooth', paper: 'matte', paperColor: 'rose', liner: 'white', ribbon: 'satin', ribbonColor: 'white', tie: 'bow' })), 160, 160];
+  for (const { id } of basketShapes) yield [`basket-${id}`, withoutTable(basketOf({ basketShape: id })), 160, 160];
+  // Close enough to see how it is woven.
+  for (const { id } of weaves) {
+    const bouquet = basketOf({ weave: id, bowSpot: 'handle', handle: 'tall', tie: 'knot' });
+    yield [`weave-${id}`, { ...withoutTable(bouquet), bounds: [[-1.6, 1.1, 4], [1.6, 1.1, 4], [-1.6, 4.3, 4], [1.6, 4.3, 4]] }, 160, 160];
+  }
+  for (const { id } of handles) if (id !== 'none') yield [`handle-${id}`, withoutTable(basketOf({ handle: id })), 160, 160];
+  for (const { id } of wrapShapes) yield [`wrap-${id}`, withoutTable(plainly('rose', 'blush', id === 'cone' ? 8 : 16, { size: id === 'cone' ? 0 : 1, wrapShape: id, paper: 'matte', paperColor: 'rose', liner: 'white', ribbon: 'satin', ribbonColor: 'white', tie: 'bow' })), 200, 200];
   for (const { id } of extras) if (!alongside.includes(id)) yield [`extra-${id}`, extra(id), 160, 160];
 }
 
@@ -138,18 +157,26 @@ export async function next(count: number, wanted: string) {
   return saved;
 }
 
-/** The bouquets at the top of the home page: a name, a type, its size, and a look from the designer. */
-const heroes = [
-  { id: 'garden-blush', name: 'Garden Blush', type: 'wrapped', size: 2, look: 0, room: { top: .03, bottom: .05, side: .09 } },
-  { id: 'red-roses', name: 'Red Roses', type: 'grand', size: 1, look: 1, room: { top: .03, bottom: .05, side: .09 } },
-  { id: 'peony-box', name: 'Peony Box', type: 'box', size: 1, look: 3, room: { top: .10, bottom: .05, side: .15 } },
-  { id: 'white-bridal', name: 'White Bridal', type: 'round', size: 1, look: 2, room: { top: .05, bottom: .05, side: .12 } },
-] as const;
+/** The pictures that take turns at the top of the home page: the three flowers people like best, the rest of the menu, then two celebrations. Each is one of the `scenes` below. */
+const boxRoom = { top: .10, bottom: .05, side: .15 };
+const wrapRoom = { top: .05, bottom: .05, side: .12 };
+const fromMenu = menu.map(({ photo, name }) => ({ id: photo, name, room: photo === 'rose-box' ? boxRoom : wrapRoom }));
+const roses = 'long-stem-roses';
+const heroes: { id: string; name: string; room: Scene['room'] }[] = [
+  // The favorites. `src/shared/daily.ts` opens the page with one of these and shows the other two next.
+  ...fromMenu.filter(({ id }) => id === roses),
+  { id: 'tulips', name: 'Tulip Bouquet', room: wrapRoom },
+  { id: 'lilies', name: 'Lily Bouquet', room: wrapRoom },
+  ...fromMenu.filter(({ id }) => id !== roses),
+  { id: 'henna', name: 'Henna Night Bouquet', room: { top: .03, bottom: .05, side: .09 } },
+  { id: 'anniversary', name: 'Anniversary Heart Box', room: boxRoom },
+];
+const seasonOf = (flower: FlowerId) => flowers.find(({ id }) => id === flower)!.season;
 /** Each one without its background, but with its own shadow, so it stands on the page itself. */
 export async function hero(index: number, side: number) {
   const chosen = heroes[index];
   if (!chosen) return;
-  const design = settle(balance({ ...withType(applyLook(firstDesign, chosen.look), chosen.type), size: chosen.size }));
+  const design = sceneDesign(scenes[chosen.id]);
   const whole = compose(design);
   studio ??= new Studio(document.createElement('canvas'), true);
   const take = async (bouquet: Bouquet) => {
@@ -179,17 +206,59 @@ export async function hero(index: number, side: number) {
   const sheet = document.createElement('canvas');
   sheet.width = sheet.height = side;
   sheet.getContext('2d')!.putImageData(picture, 0, 0);
-  return { id: chosen.id, name: chosen.name, design: encode(design), picture: sheet.toDataURL('image/png') };
+  const [{ flower, color }] = design.parts;
+  // Shown where the others show a price. The page takes a tint from `tone`.
+  const season = menu.some(({ photo }) => photo === chosen.id) ? undefined : seasonOf(flower);
+  return { id: chosen.id, name: chosen.name, tone: color, season, design: encode(design), picture: sheet.toDataURL('image/png') };
+}
+
+/**
+ * Loose rose petals for the home page, side by side: each is a thin cupped sheet, narrow at the foot, whose edge rolls back.
+ * They are white, so the page can tint them to match any bouquet.
+ */
+export async function petals(side: number) {
+  const make = (seed: number, cup: number, roll: number, wide: number) => sheet(140, 60, (u, v) => {
+    // From the middle out to the edge, so the edge is one clean line.
+    const [a, b] = [Math.sin(u * Math.PI * 2) * v, -Math.cos(u * Math.PI * 2) * v];
+    // Broad and softly rounded at the top, without a dip, which would read as a heart. It narrows to the foot.
+    const x = a * wide * (.80 + .24 * b - .04 * b * b) + .07 * Math.sin(seed) * b;
+    const y = b * (.92 + .05 * Math.sin(seed * 2 + a * 2));
+    const top = Math.max(0, Math.min(1, (b + .55) / .9));
+    const edge = Math.max(0, v - .66 - .08 * Math.sin(u * 11 + seed)) * top;
+    const veins = Math.sin(Math.atan2(x, y + 1.25) * 46) * .0035 * v * (1 - edge * 2);
+    const wave = Math.sin(u * Math.PI * 8 + seed) * .035 * v ** 5 * top;
+    return { at: [x * (1 - edge * roll * .28), y - edge * roll * .30, cup * (x * x * .8 + (y + .15) ** 2 * .55) - edge * edge * roll * 4.2 + veins + wave], uv: [x, y] };
+  });
+  const surface = { kind: 'plain' as const, color: [.93, .90, .88] as [number, number, number], rough: .55, shine: .5, through: .3 };
+  const poses: [shape: ReturnType<typeof make>, facing: Vec, spin: number][] = [
+    [make(1, .55, .8, .98), unit([.25, .35, .9]), .35], [make(2.4, .75, 1.1, .98), unit([-.62, .3, .72]), -.7],
+    [make(4.1, .6, .9, 1.04), unit([.2, .85, .5]), 1.9], [make(5.3, .7, 1.2, 1), unit([.5, -.3, .8]), 2.7],
+  ];
+  const step = 2.5;
+  const pieces = poses.map(([shape, facing, spin], i): Piece => {
+    const x = unit([Math.cos(spin), Math.sin(spin), 0]);
+    const right = unit(cross(add(x, facing, -(x[0] * facing[0] + x[1] * facing[1] + x[2] * facing[2])), facing).map(value => -value) as Vec);
+    const up = cross(facing, right);
+    return { shape, surface, copies: [right[0], up[0], facing[0], (i - 1.5) * step, right[1], up[1], facing[1], 0, right[2], up[2], facing[2], 0, 1, 1, 1, 0] };
+  });
+  studio ??= new Studio(document.createElement('canvas'), true);
+  const half = step * 2;
+  studio.photograph(await gather({ ...alone(pieces, [[-half, 0, 0], [half, 0, 0], [0, step / 2, 0], [0, -step / 2, 0]], 5) }), side * 4, side, { top: 0, bottom: 0, side: 0 });
+  return (studio.engine.canvas as HTMLCanvasElement).toDataURL('image/png');
 }
 
 /** Every other picture on the home page. Each shows something on the menu that matches the words beside it. */
-type Scene = { type: TypeId; size: number; look: Partial<Design>; tone?: string; wide?: number; high?: number; room?: { top: number; bottom: number; side: number } };
+type Scene = { type: TypeId; size: number; look: Partial<Design>; tone?: string; wide?: number; high?: number; room?: { top: number; bottom: number; side: number }; /** Only for the top of the page. */ heroOnly?: true };
 const mix = (...list: [FlowerId, ColorId, number?][]) => list.map(([flower, color, stems = 1]) => ({ flower, color, stems }));
 const pink = '#dcc4c4';
 const scenes: Record<string, Scene> = {
   'hand-tied': { type: 'wrapped', size: 1, look: { parts: mix(['garden-rose', 'peach', 2], ['ranunculus', 'coral', 2], ['lisianthus', 'cream', 2]), filler: 'waxflower', green: 'eucalyptus', greenAmount: '1', paper: 'kraft', paperColor: 'ivory', liner: 'white', ribbon: 'satin', ribbonColor: 'merlot', tie: 'bow' } },
+  'round-wrap': { type: 'wrapped', size: 1, look: { parts: mix(['garden-rose', 'pink', 2], ['ranunculus', 'blush', 2], ['lisianthus', 'white', 2]), filler: 'waxflower', green: 'none', paper: 'matte', paperColor: 'rose', liner: 'white', wrapShape: 'smooth', ribbon: 'satin', ribbonColor: 'white', tie: 'bow' } },
   'long-stem-roses': { type: 'wrapped', size: 1, look: { parts: mix(['rose', 'red']), filler: 'none', green: 'none', paper: 'none', ribbon: 'satin', ribbonColor: 'red', tie: 'tails' } },
+  'tulips': { heroOnly: true, type: 'wrapped', size: 1, look: { parts: mix(['tulip', 'pink', 2], ['tulip', 'white']), filler: 'none', green: 'none', paper: 'matte', paperColor: 'ivory', liner: 'white', ribbon: 'satin', ribbonColor: 'rose', tie: 'bow' } },
+  'lilies': { heroOnly: true, type: 'wrapped', size: 2, look: { parts: mix(['lily', 'white'], ['lily', 'pink']), filler: 'none', green: 'none', paper: 'matte', paperColor: 'sage', liner: 'white', ribbon: 'satin', ribbonColor: 'ivory', tie: 'bow' } },
   'rose-box': { type: 'box', size: 1, look: { parts: mix(['rose', 'blush']), filler: 'none', green: 'none', paperColor: 'black', ribbon: 'satin', ribbonColor: 'blush', tie: 'bow' } },
+  'basket': { type: 'basket', size: 1, look: { parts: mix(['garden-rose', 'pink', 2], ['lisianthus', 'lavender', 2], ['spray-rose', 'cream', 2]), filler: 'waxflower', green: 'eucalyptus', greenAmount: '1', basketShape: 'round', weave: 'willow', basketColor: 'natural', handle: 'tall', bowSpot: 'front', lining: 'none', ribbon: 'satin', ribbonColor: 'ivory', tie: 'bow' } },
   'vase': { type: 'wrapped', size: 1, look: { parts: mix(['rose', 'orange', 2], ['gerbera', 'coral'], ['ranunculus', 'yellow', 2]), filler: 'none', green: 'ruscus', greenAmount: '1', paper: 'vase', ribbon: 'satin', ribbonColor: 'ivory', tie: 'bow' } },
   'engagement': { type: 'wrapped', size: 1, look: { parts: mix(['rose', 'white', 3], ['orchid', 'white'], ['ranunculus', 'white', 2]), filler: 'babys-breath', green: 'none', paper: 'matte', paperColor: 'white', liner: 'ivory', ribbon: 'satin', ribbonColor: 'champagne', tie: 'tails', ribbonSize: 'wide' } },
   'bridal': { type: 'garden', size: 1, room: { top: .06, bottom: .07, side: .14 }, look: { parts: mix(['peony', 'blush', 2], ['garden-rose', 'burgundy', 1], ['spray-rose', 'cream', 2]), filler: 'none', green: 'olive', greenAmount: '1', ribbon: 'satin', ribbonColor: 'ivory', tie: 'tails' } },
@@ -200,14 +269,14 @@ const scenes: Record<string, Scene> = {
   'baby': { high: 1200, type: 'box', size: 0, tone: pink, look: { parts: mix(['spray-rose', 'white', 2], ['ranunculus', 'blush', 2], ['hydrangea', 'blue']), filler: 'waxflower', green: 'none', paperColor: 'blue', ribbon: 'satin', ribbonColor: 'white', tie: 'bow' } },
   'share': { type: 'wrapped', size: 2, wide: 1200, high: 630, look: {} },
 };
+const sceneDesign = ({ type, size, look }: Scene) =>
+  settle(balance({ ...withType(applyLook(firstDesign, 0), type), ...plain, pattern: 'mixed', extras: [], ...look, type, size, seed: 4 }));
 export async function scene(index: number, wanted: string) {
   const [id, chosen] = Object.entries(scenes)[index] ?? [];
   if (!id || !chosen) return;
-  if (wanted && wanted !== id) return { id, picture: '' };
-  const { type, size, look, tone, wide = 1200, high = 1500, room = { top: .06, bottom: .07, side: .09 } } = chosen;
-  const start = withType(applyLook(firstDesign, 0), type);
-  const design = settle(balance({ ...start, ...plain, pattern: 'mixed', extras: [], ...look, type, size, seed: 4 }));
-  const bouquet = compose(design);
+  if (chosen.heroOnly || wanted && wanted !== id) return { id, picture: '' };
+  const { tone, wide = 1200, high = 1500, room = { top: .06, bottom: .07, side: .09 } } = chosen;
+  const bouquet = compose(sceneDesign(chosen));
   if (tone) bouquet.pieces[0].surface = { ...bouquet.pieces[0].surface, color: toLinear(tone) };
   studio ??= new Studio(document.createElement('canvas'), true);
   studio.photograph(await gather(bouquet), wide, high, room);

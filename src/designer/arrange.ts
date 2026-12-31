@@ -1,9 +1,12 @@
-import { flowerOf, typeOf, type BoxShapeId, type Design } from '../shared/design';
+import { flowerOf, typeOf, type BasketShapeId, type BoxShapeId, type Design } from '../shared/design';
 import { random } from './random';
 
 /** One bloom's place, in inches from the middle of the bouquet. */
 export type Place = { part: number; x: number; y: number; r: number };
 const turn = 2.399963; // The golden angle spreads points evenly over a circle.
+
+/** How far a flower stands clear of a tall handle, next to its own radius. */
+const handleRoom = .84;
 
 type Spot = { x: number; y: number };
 /** The smallest heart, as a size, that reaches a point. */
@@ -16,11 +19,17 @@ function heartSize(x: number, y: number) {
   }
   return high;
 }
-/** How far a box reaches in a direction. Every shape holds as many flowers as a circle one unit wide on each side. */
-export function edgeOf(shape: BoxShapeId, x: number, y: number) {
+export type Outline = BoxShapeId | BasketShapeId;
+/** The outline a box or basket gives its flowers. */
+export const outlineOf = (design: Design): Outline => design.boxShape === 'bag' ? 'rectangle' : typeOf(design).base !== 'basket' ? design.boxShape : design.basketShape === 'tall' ? 'round' : design.basketShape;
+/** How far a box or basket reaches in a direction. Every shape holds as many flowers as a circle one unit wide on each side. */
+export function edgeOf(shape: Outline, x: number, y: number) {
   const long = Math.hypot(x, y) || 1;
   const [u, v] = [Math.abs(x) / long, y / long];
   if (shape === 'heart') return .9264 / heartSize(u, -v);
+  if (shape === 'oval') return 1 / Math.hypot(u / 1.2, v / .8333);
+  if (shape === 'rectangle') return 1 / ((u / 1.08) ** 6 + Math.abs(v / .775) ** 6) ** (1 / 6);
+  if (shape === 'long') return 1 / ((u / 1.5) ** 20 + Math.abs(v / .54) ** 20) ** (1 / 20);
   return shape === 'square' ? .9 / (u ** 9 + Math.abs(v) ** 9) ** (1 / 9) : 1;
 }
 /** The outline of a heart made of flowers. Its dip is deeper and its point longer than a heart-shaped box's, because each flower blurs the line. */
@@ -119,7 +128,9 @@ export function arrange(design: Design): Place[] {
   const type = typeOf(design).id;
   const count = design.parts.reduce((sum, part) => sum + part.stems, 0);
   const start = next() * Math.PI * 2;
-  const shaped = design.boxShape !== 'round';
+  /** A flower bag holds its flowers the way a basket with a tall handle does. */
+  const bag = design.boxShape === 'bag';
+  const shaped = design.boxShape !== 'round' && !bag;
   const heart = design.pattern === 'heart' || shaped;
   const spots = heart ? rows(count, design.boxShape) : Array.from({ length: count }, (_, i) => {
     const r = Math.sqrt((i + .5) / count);
@@ -162,6 +173,16 @@ export function arrange(design: Design): Place[] {
     });
     blooms.forEach((bloom, i) => { if (!trailing.has(i)) bloom.x *= 1.3; });
     gather(blooms, .8, .016, .03, 110, trailing);
+  } else if (design.boxShape === 'long') {
+    // Straight sides and ends, with the flowers right up against them.
+    for (let round = 0; round < 170; round++) {
+      gather(blooms, round < 120 ? 1.12 : .96, 0, 0, 1);
+      for (const bloom of blooms) {
+        const [x, y] = [1.5 * radius * .86 - bloom.r * .5, .54 * radius * .86 - bloom.r * .42];
+        outline(bloom);
+        bloom.x = Math.max(-x, Math.min(x, bloom.x)); bloom.y = Math.max(-y, Math.min(y, bloom.y));
+      }
+    }
   } else if (shaped) {
     // They spread until they fill every corner of the box, and its sides hold them in.
     const middle = blooms.reduce((sum, { r }) => sum + r, 0) / count;
@@ -174,6 +195,22 @@ export function arrange(design: Design): Place[] {
         outline(bloom);
         const far = Math.hypot(bloom.x, bloom.y) / edgeOf(design.boxShape, bloom.x, bloom.y) / (limit - (bloom.r - middle) * .8);
         if (far > 1) { bloom.x /= far; bloom.y /= far; }
+      }
+    }
+  } else if ((type === 'basket' || bag) && (outlineOf(design) !== 'round' || design.handle === 'tall')) {
+    // A long basket holds them in its own shape, and they part where a tall handle comes up.
+    const outline = outlineOf(design);
+    const middle = blooms.reduce((sum, { r }) => sum + r, 0) / count;
+    const limit = radius * .88 - middle * .42;
+    for (const bloom of blooms) { const reach = edgeOf(outline, bloom.x, bloom.y); bloom.x *= reach; bloom.y *= reach; }
+    for (let round = 0; round < 190; round++) {
+      gather(blooms, round < 130 ? 1.10 : .94, 0, 0, 1);
+      for (const bloom of blooms) {
+        const far = Math.hypot(bloom.x, bloom.y) / edgeOf(outline, bloom.x, bloom.y) / (limit - (bloom.r - middle) * .6);
+        if (far > 1) { bloom.x /= far; bloom.y /= far; }
+        if (design.handle !== 'tall' && !bag) continue;
+        const clear = (bloom.r * handleRoom + .14) * Math.min(1, Math.max(0, (Math.abs(bloom.x) / (limit * edgeOf(outline, 1, 0)) - .5) * 5));
+        if (Math.abs(bloom.y) < clear) bloom.y += (clear - Math.abs(bloom.y)) * (bloom.y < 0 ? -1 : 1) * .7;
       }
     }
   } else if (heart) {

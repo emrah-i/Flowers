@@ -5,6 +5,12 @@
     "height": 1500,
     "render": true
   },
+  "round-wrap": {
+    "alt": "Pink garden roses, blush ranunculus and white lisianthus in rose paper with a smooth round edge and a white bow",
+    "width": 1200,
+    "height": 1500,
+    "render": true
+  },
   "long-stem-roses": {
     "alt": "A tight round of red roses, tied with a long red ribbon",
     "width": 1200,
@@ -13,6 +19,12 @@
   },
   "rose-box": {
     "alt": "Blush roses set close together in a round black box with a blush ribbon",
+    "width": 1200,
+    "height": 1500,
+    "render": true
+  },
+  "basket": {
+    "alt": "Pink, lavender and cream flowers in a natural willow basket with a tall handle and an ivory bow",
     "width": 1200,
     "height": 1500,
     "render": true

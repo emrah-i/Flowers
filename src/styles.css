@@ -24,6 +24,14 @@
   --gutter: clamp(20px, 5vw, 80px);
   --header: 76px;
   --speed: 150ms;
+  --settle: cubic-bezier(.2, .7, .2, 1);
+  /* A fade this long joins two background colors, so no section ends in a hard edge. */
+  --fade: clamp(120px, 14vw, 220px);
+}
+/* The place of each part in its row, so parts can arrive one after another. */
+:is(.hero-copy, .hero-picks, [data-reveal="each"]) > * {
+  &:nth-child(2) { --n: 1; } &:nth-child(3) { --n: 2; } &:nth-child(4) { --n: 3; } &:nth-child(5) { --n: 4; } &:nth-child(6) { --n: 5; }
+  &:nth-child(7) { --n: 6; } &:nth-child(8) { --n: 7; } &:nth-child(9) { --n: 8; } &:nth-child(10) { --n: 9; } &:nth-child(11) { --n: 10; } &:nth-child(12) { --n: 11; }
 }
 
 @layer base {
@@ -49,7 +57,8 @@
   .lead { font-size: 1.175rem; max-width: 46ch; }
   .skip-link { @apply fixed left-3 top-3 z-50 -translate-y-24 rounded-full bg-merlot px-5 py-3 text-white focus:translate-y-0; }
 
-  .button { @apply inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full px-7 font-semibold; transition: background-color 250ms, color 250ms; }
+  .button { @apply inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full px-7 font-semibold; transition: background-color 250ms, color 250ms, scale 150ms; }
+  .button:active { scale: .97; }
   .button-primary { @apply bg-merlot text-white hover:bg-ribbon; }
   .button-primary:disabled { opacity: .6; cursor: default; }
   .button-quiet { @apply text-merlot; box-shadow: inset 0 0 0 1.5px var(--color-merlot); }
@@ -66,44 +75,100 @@
   .ribbon-underline path { stroke: var(--color-ribbon); stroke-width: 5; stroke-linecap: round; }
   /* The dash is longer than the ribbon, so sliding it along draws the ribbon from one end to the other. */
   .ribbon-line { stroke-dasharray: 1 1.2; stroke-dashoffset: 0; transition: stroke-dashoffset 1.200s 150ms cubic-bezier(.45, .05, .3, 1); }
-  .undrawn .ribbon-line { stroke-dashoffset: 1.1; transition: none; }
-  .rings .tie-left { transition-duration: 500ms; }
-  .rings .tie-long { transition-duration: 1.600s; transition-delay: 500ms; }
-  .rings .tie-right { transition-duration: 500ms; transition-delay: 1.800s; }
-  .undrawn.rings .ribbon-line { transition: none; }
+  .rings .tie-left { transition-duration: 380ms; }
+  .rings .tie-long { transition-duration: 1.200s; transition-delay: 400ms; }
+  .rings .tie-right { transition-duration: 380ms; transition-delay: 1.350s; }
+  .waiting .ribbon-line { stroke-dashoffset: 1.1; }
+  .waiting :is(.ribbon-line, .tie-left, .tie-long, .tie-right) { transition: none; }
 
-  .site-header { position: sticky; top: 0; z-index: 30; height: var(--header); background: var(--color-powder); }
+  /* Parts wait below the screen, then fade up. See `revealOnScroll` in `src/lib/motion.ts`. */
+  [data-reveal]:not([data-reveal="each"]), [data-reveal="each"] > * { transition: opacity 900ms ease-out, translate 1s var(--settle); transition-delay: calc(var(--n, 0) * 90ms); }
+  .waiting[data-reveal]:not([data-reveal="each"]), .waiting[data-reveal="each"] > * { opacity: 0; translate: 0 32px; transition: none; }
+  @keyframes rise { from { opacity: 0; translate: 0 26px; } }
+  @keyframes appear { from { opacity: 0; } }
+
+  /* Loose petals, drifting down slowly behind everything else. */
+  .petals { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; container-type: size; animation: appear 2s 700ms backwards; }
+  .petals i { position: absolute; top: -80px; left: var(--x); width: var(--size); opacity: 0; animation: fall var(--time) var(--start) linear infinite; }
+  /* White petals from the designer (`petals` in `scripts/designer/thumbnails.ts`), four side by side, tinted to match the bouquet. */
+  .petals b { display: block; aspect-ratio: 1; background: var(--petal) url("/images/petals.webp") var(--kind, 0) 0 / 400% 100%; background-blend-mode: multiply; -webkit-mask: url("/images/petals.webp") var(--kind, 0) 0 / 400% 100%; mask: url("/images/petals.webp") var(--kind, 0) 0 / 400% 100%; transition: background-color 1.200s; animation: flutter calc(var(--time) / 3.500) var(--start) ease-in-out infinite alternate; }
+  .petals i:nth-child(4n+2) { --kind: 33.333%; }
+  .petals i:nth-child(4n+3) { --kind: 66.667%; }
+  .petals i:nth-child(4n) { --kind: 100%; }
+  .petals i:nth-child(1) { --x: 13%; --size: 46px; --time: 23s; --start: -3s; }
+  .petals i:nth-child(2) { --x: 91%; --size: 58px; --time: 20s; --start: -11s; }
+  .petals i:nth-child(3) { --x: 22%; --size: 36px; --time: 29s; --start: -20s; }
+  .petals i:nth-child(4) { --x: 74%; --size: 44px; --time: 26s; --start: -6s; }
+  .petals i:nth-child(5) { --x: 48%; --size: 34px; --time: 31s; --start: -14s; }
+  .petals i:nth-child(6) { --x: 97%; --size: 40px; --time: 27s; --start: -23s; }
+  .petals i:nth-child(7) { --x: 18%; --size: 64px; --time: 22s; --start: -16s; }
+  /* The nearest and the farthest are out of focus, as they would be in a photo. */
+  .petals i:nth-child(5n+2) b { filter: blur(1.500px); }
+  .petals i:nth-child(3) b { filter: blur(.7px); }
+  @keyframes fall { 12%, 78% { opacity: var(--petal-strength, .75); } 100% { opacity: 0; translate: var(--drift, -70px) calc(100cqh + 80px); } }
+  @keyframes flutter { from { transform: translateX(-18px) rotate(-40deg) rotateX(20deg) rotateY(-35deg); } to { transform: translateX(22px) rotate(75deg) rotateX(55deg) rotateY(40deg); } }
+
+  .site-header { position: sticky; top: 0; z-index: 30; height: var(--header); background: #fff; box-shadow: 0 1px 0 var(--color-line); transition: background-color 400ms, box-shadow 400ms; }
+  .site-header[data-top] { background: var(--color-powder); box-shadow: 0 1px 0 transparent; }
   .logo { display: block; flex: none; width: auto; height: calc(var(--header) - 12px); }
   .site-footer .logo { height: 104px; }
   .site-header .button { @apply min-h-11 flex-none px-5 whitespace-nowrap; }
   .site-header .header-phone { @apply w-11 px-0; }
 
-  .hero { display: grid; grid-template-columns: minmax(0, 1.060fr) minmax(0, 1fr); min-height: min(820px, calc(100svh - var(--header))); overflow: hidden; background: radial-gradient(56% 56% at 74% 56%, #fff 0%, rgb(255 255 255 / 0) 100%), linear-gradient(180deg, var(--color-powder) 38%, var(--color-blush) 74%, color-mix(in srgb, var(--color-blush) 45%, #fff) 90%, #fff); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.060fr) minmax(0, 1fr); min-height: min(820px, calc(100svh - var(--header))); position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(180deg, var(--color-powder) 38%, var(--color-blush) 74%, color-mix(in srgb, var(--color-blush) 45%, #fff) 90%, #fff); --glow: 74% 48%; }
+  /* The page takes a tint from the bouquet that is showing, brightest right behind it. */
+  .hero::before, .hero::after { content: ""; position: absolute; inset: 0; z-index: -2; }
+  .hero::before { background: var(--tone, var(--color-blush)); transition: background-color 1.200s ease; -webkit-mask: radial-gradient(var(--glow-size, 50% 47%) at var(--glow), #000, rgb(0 0 0 / .55) 45%, transparent); mask: radial-gradient(var(--glow-size, 50% 47%) at var(--glow), #000, rgb(0 0 0 / .55) 45%, transparent); }
+  .hero::after { background: radial-gradient(34% 44% at var(--glow), rgb(255 255 255 / .92), rgb(255 255 255 / 0)); }
+  /* They drift less here, so none reaches the left edge and gets cut off. */
+  .hero .petals { --drift: -30px; inset: 0 0 0 46%; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+  [data-tone="red"] { --tone: #f6c3c8; --petal: #c4263f; }
+  [data-tone="pink"] { --tone: #f9cfde; --petal: #e795b6; }
+  [data-tone="peach"] { --tone: #ffdcc4; --petal: #f5ae88; }
+  [data-tone="blush"] { --tone: #f8d6da; --petal: #ecb0b9; }
+  [data-tone="orange"] { --tone: #ffdcb5; --petal: #f0954a; }
+  [data-tone="white"] { --tone: #cfe0d5; --petal: #fff; }
+  [data-tone="burgundy"] { --tone: #e8bccb; --petal: #8a2145; }
   .hero-copy { align-self: center; padding: 40px 24px 64px max(var(--gutter), calc((100vw - 1360px) / 2 + var(--gutter))); }
+  .hero-copy > * { animation: rise 1s calc(var(--n, 0) * 120ms + 80ms) var(--settle) backwards; }
   .hero-copy .lead { margin-block: 44px 32px; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .hero-show { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; padding: 12px max(var(--gutter), calc((100vw - 1360px) / 2 + var(--gutter))) 32px 0; }
-  .hero-stage { position: relative; }
-  .hero-bouquet { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transform: translateY(14px) scale(.985); transition: opacity 550ms ease, transform 800ms cubic-bezier(.2, .7, .2, 1); }
-  .hero-bouquet.active { opacity: 1; transform: none; }
-  .hero-choices { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px; margin-top: 12px; }
-  .hero-picks { display: flex; gap: 10px; }
-  .hero-picks button { width: 60px; height: 60px; padding: 5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 8px rgb(90 18 48 / .14); cursor: pointer; transition: box-shadow 250ms, transform 250ms; }
+  .hero-stage { position: relative; animation: bloom 1.300s 150ms var(--settle) backwards; transform-origin: 50% 100%; }
+  @keyframes bloom { from { opacity: 0; scale: .9; translate: 0 20px; } }
+  /* The old bouquet fades back while the next one opens up from where it stands. */
+  .hero-bouquet { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transform-origin: 50% 96%; scale: .9; transition: opacity 500ms 150ms ease, scale 0s 650ms; }
+  .hero-bouquet.leaving { scale: 1.030; transition: opacity 500ms 150ms ease, scale 800ms ease-out; }
+  .hero-bouquet.active { opacity: 1; scale: 1; transition: opacity 450ms ease, scale 1.100s var(--settle); }
+  .hero-choices { display: grid; gap: 14px; width: min(100%, 600px); margin: 12px auto 0; animation: rise 1s 500ms var(--settle) backwards; }
+  .hero-picks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+  .hero-picks button { display: grid; place-items: center; aspect-ratio: 1; padding: 8%; border-radius: 50%; background: #fff; box-shadow: 0 1px 8px rgb(90 18 48 / .14); cursor: pointer; transition: box-shadow 350ms, transform 250ms; animation: pop 500ms calc(var(--n, 0) * 45ms + 700ms) var(--settle) backwards; }
+  @keyframes pop { from { opacity: 0; scale: .6; } }
   .hero-picks button:hover { transform: translateY(-2px); }
   .hero-picks button[aria-pressed="true"] { box-shadow: 0 0 0 2.500px var(--color-ribbon); }
   .hero-picks button:focus-visible { border-radius: 50%; }
-  .hero-choices p { display: grid; min-width: 272px; grid-template-columns: auto 1fr; column-gap: 16px; align-items: baseline; line-height: 1.35; }
+  .hero-names { display: grid; }
+  .hero-names p { grid-area: 1 / 1; display: grid; grid-template-columns: auto auto; justify-content: space-between; column-gap: 24px; align-items: baseline; line-height: 1.35; opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s 200ms; }
+  .hero-names p.active { opacity: 1; visibility: visible; transition: opacity 350ms 200ms ease, visibility 0s 200ms; }
+  .hero-names span { justify-self: end; }
   .hero-choices b { @apply font-display text-merlot; font-size: 1.3rem; font-weight: 400; }
-  .hero-choices small { grid-row: 2; grid-column: 1 / -1; font-size: .9rem; }
-  .hero .ribbon-line { animation: draw 1.200s 300ms cubic-bezier(.45, .05, .3, 1) backwards; }
+  .hero-choices small { grid-column: 1; font-size: .9rem; }
+  .hero-names .text-link { justify-self: end; }
+  .hero .ribbon-line { animation: draw 1.300s 750ms cubic-bezier(.45, .05, .3, 1) backwards; }
   @keyframes draw { from { stroke-dashoffset: 1.1; } }
   /* The dot sits in clipped space, so a wrapped row never starts with one. */
   .hero-facts { @apply mt-10 flex flex-wrap gap-y-1 text-[.95rem]; margin-left: -28px; clip-path: inset(0 0 0 28px); }
   .hero-facts li { position: relative; padding-left: 28px; }
   .hero-facts li::before { content: ""; position: absolute; left: 12px; top: .65em; width: 5px; height: 5px; border-radius: 50%; background: var(--color-ribbon); }
 
-  .bouquets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px clamp(20px, 2.500vw, 36px); }
-  .bouquet img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; }
+  .bouquets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px clamp(20px, 2.200vw, 32px); }
+  .bouquet:nth-child(4n+2) { --n: 1; }
+  .bouquet:nth-child(4n+3) { --n: 2; }
+  .bouquet:nth-child(4n) { --n: 3; }
+  .bouquet-photo { overflow: hidden; border-radius: 14px; }
+  .bouquet img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: scale 1.200s calc(var(--n, 0) * 90ms) var(--settle); }
+  .bouquet.waiting img { scale: 1.100; transition: none; }
+  .bouquet:hover img { scale: 1.040; transition-delay: 0s; }
   .bouquet h3 { margin-top: 20px; }
   .bouquet p { margin-top: 6px; max-width: 34ch; }
   .bouquet .bouquet-price { @apply font-semibold text-merlot; margin-top: 12px; }
@@ -113,12 +178,16 @@
   .design-line { margin-top: 20px; }
   .design-own { @apply bg-powder; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px clamp(24px, 4vw, 56px); margin-top: clamp(48px, 6vw, 80px); padding: 28px clamp(24px, 4vw, 48px); border-radius: 14px; }
   .design-own-pictures { display: flex; }
-  .design-own-pictures img { width: 104px; }
+  .design-own-pictures img { width: 104px; transition: opacity 700ms, translate 900ms var(--settle); transition-delay: 250ms; }
+  .design-own-pictures img:nth-child(2) { transition-delay: 380ms; }
+  .design-own-pictures img:nth-child(3) { transition-delay: 510ms; }
+  .waiting .design-own-pictures img { opacity: 0; translate: 0 22px; transition: none; }
   .design-own-pictures img + img { margin-left: -14px; }
   .design-own p { margin-top: 8px; max-width: 44ch; }
 
+  .celebrations-section { padding-block: calc(var(--fade) * .3) calc(var(--fade) * .2); background: linear-gradient(#fff, var(--color-blush) var(--fade), var(--color-blush) calc(100% - var(--fade)), #fff); }
   .celebrations { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.050fr); gap: clamp(40px, 7vw, 112px); }
-  .celebrations-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-self: start; }
+  .celebrations-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-self: start; position: sticky; top: calc(var(--header) + 24px); }
   .celebrations-photos img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
   .celebrations-photos img:first-child { grid-row: span 2; aspect-ratio: auto; height: 0; min-height: 100%; }
   .rings { width: 100%; margin: 28px 0 12px; }
@@ -153,31 +222,47 @@
   .review-list blockquote { @apply font-display text-2xl leading-snug text-merlot; }
   .review-list p { margin-top: 12px; }
 
-  .request { @apply bg-merlot text-white; }
+  .request { @apply text-white; position: relative; isolation: isolate; padding-block: calc(var(--fade) * 1.050) calc(var(--fade) * .700); --petal: #a83a66; --petal-strength: .8; --drift: 60px;
+    --dusk: #fff, #fbeff2 12%, #ecc6d2 30%, #c57a95 50%, #93405f 68%, #6d1f42 84%, var(--color-merlot);
+    background: linear-gradient(var(--dusk)) 0 0 / 100% calc(var(--fade) * 1.600) no-repeat, linear-gradient(0deg, var(--color-powder), #e6d3dc 14%, #cfa0b3 34%, #a35a7a 54%, #7a2d50 74%, var(--color-merlot)) 0 100% / 100% var(--fade) no-repeat, var(--color-merlot); }
+  /* Links land just past the ribbon, with the form in view. */
+  .request { scroll-margin-top: calc(var(--fade) * -1 - 24px); }
+  .celebrations-section { scroll-margin-top: -64px; }
+  .request .petals { inset: calc(var(--fade) * 1.500) 0 var(--fade); }
+  .long-ribbon { position: absolute; z-index: -1; top: calc(var(--fade) * .420); left: 0; width: 100%; height: max(84px, 7.640vw); overflow: visible; stroke: var(--color-ribbon); stroke-width: 9; stroke-linecap: round; }
+  .long-ribbon .ribbon-line { transition-duration: 2.200s; }
+  .long-ribbon .ribbon-shine { stroke: #e58aa6; stroke-width: 1.600; translate: 0 -2px; }
   .request h2, .request-copy h3 { color: #fff; }
   .request .ribbon-underline path { stroke: #e0708f; }
   .request-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 48px clamp(40px, 7vw, 112px); align-items: start; }
   .steps { counter-reset: step; margin-top: 56px; }
   .steps li { position: relative; padding: 0 0 32px 64px; counter-increment: step; }
   .steps li::before { content: counter(step); @apply absolute left-0 top-0 grid size-10 place-items-center rounded-full bg-merlot font-display text-xl; box-shadow: inset 0 0 0 2px #e0708f; }
-  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: #e0708f; }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: 19px; top: 40px; bottom: 0; width: 2px; background: #e0708f; transform-origin: 50% 0; transition: scale 600ms calc(var(--n, 0) * 250ms + 400ms) ease-in-out; }
+  .steps.waiting li::after { scale: 1 0; transition: none; }
   .steps h3 { padding-top: 6px; }
   .steps p { margin-top: 6px; max-width: 38ch; }
   .request-copy { position: sticky; top: calc(var(--header) + 40px); }
   .request-card { @apply bg-white text-ink; border-radius: 10px; padding: 0 clamp(20px, 3vw, 40px) clamp(24px, 3vw, 40px); }
   .bow { position: relative; margin: 0 calc(clamp(20px, 3vw, 40px) * -1) 20px; padding: 28px 0 0 24px; }
-  .bow::before { content: ""; position: absolute; inset: 53px 0 auto; height: 13px; background: var(--color-ribbon); }
-  .bow svg { position: relative; }
+  .bow::before { content: ""; position: absolute; inset: 53px 0 auto; height: 13px; background: var(--color-ribbon); transform-origin: 0 50%; transition: scale 800ms 300ms cubic-bezier(.45, .05, .3, 1); }
+  .bow svg { position: relative; overflow: visible; }
+  /* The ribbon runs across, the knot tightens, then the loops and tails open from it. */
+  .bow-loop, .bow-tails, .bow-knot { transform-box: view-box; transform-origin: 66px 31px; transition: scale 700ms 950ms cubic-bezier(.3, 1.500, .5, 1), rotate 700ms 950ms var(--settle), opacity 200ms 950ms; }
+  .bow-knot { transition-delay: 700ms; }
+  .bow-tails { transition-delay: 1.150s; }
+  .waiting.bow::before { scale: 0 1; transition: none; }
+  .waiting :is(.bow-loop, .bow-tails, .bow-knot) { opacity: 0; scale: .1; transition: none; }
   .bow-front { fill: var(--color-ribbon); }
   .bow-back { fill: #75143a; }
   .request-card form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .request-sent { @apply grid justify-items-start gap-4 py-8; }
+  .request-sent { @apply grid justify-items-start gap-4 py-8; animation: rise 700ms var(--settle); }
   .request-sent h3 { font-size: 2.2rem; }
 
   .field-label { @apply mb-1.5 block font-semibold; }
-  .field-hint { @apply mt-1.5 text-[.95rem] font-semibold text-leaf; }
+  .field-hint { @apply mt-1.5 text-[.95rem] font-semibold text-leaf; animation: appear 400ms; }
   .field-note { @apply mt-1.5 text-[.95rem]; color: #5b4a51; }
-  .field-error { @apply mt-1.5 text-[.95rem] font-semibold; color: #b3152f; }
+  .field-error { @apply mt-1.5 text-[.95rem] font-semibold; color: #b3152f; animation: appear 300ms; }
   .control { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid #8f7a83; border-radius: 8px; background-color: #fff; font-size: 1rem; line-height: 1.4; }
   .control::placeholder { color: #75666c; opacity: 1; }
   .control:focus { outline: 3px solid color-mix(in srgb, var(--color-ribbon) 35%, transparent); outline-offset: 0; border-color: var(--color-ribbon); }
@@ -201,7 +286,8 @@
   .honeypot { position: absolute; left: -9999px; }
   .form-message { padding: 14px 16px; border-radius: 8px; background: #fff0f1; color: #8c0f24; font-weight: 600; }
 
-  .site-footer { @apply bg-powder; padding-block: 56px; }
+  /* Laid one pixel over the fade above it, so no line shows between them. */
+  .site-footer { @apply bg-powder; position: relative; margin-top: -1px; padding-block: 40px 56px; }
   .footer-grid { display: grid; grid-template-columns: minmax(0, 1.200fr) minmax(0, 1.600fr) auto; grid-template-rows: auto 1fr; gap: 32px 56px; }
   .copyright { @apply text-sm; grid-area: 2 / 1; }
   /* Beside both rows, so opening it moves nothing else. */
@@ -215,21 +301,27 @@
   .not-found h1 { margin-top: 24px; font-size: clamp(2.5rem, 6vw, 4rem); }
   .mobile-bar { display: none; }
 
-  /* Each part settles into place as it scrolls in. Browsers without this simply show it. */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .section-head, .bouquet, .design-own, .celebrations > *, .questions > * { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry min(45%, 260px); }
-      @keyframes settle { from { opacity: 0; transform: translateY(28px); } }
+  @media (prefers-reduced-motion: reduce) { .petals { display: none; } }
+  /* The hero hands over to the page: its words drift up and away while the bouquet lingers. */
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .hero-copy { animation: drift linear both; animation-timeline: scroll(); animation-range: 60px 78vh; }
+      @keyframes drift { to { opacity: 0; translate: 0 -70px; } }
+      .hero-bouquet.active { animation: linger linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
+      @keyframes linger { to { translate: 0 7%; } }
     }
   }
 
   @media (max-width: 999px) {
     .bouquets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bouquet:nth-child(odd) { --n: 0; }
+    .bouquet:nth-child(even) { --n: 1; }
     .design-own { grid-template-columns: auto minmax(0, 1fr); }
     .design-own .button { grid-column: 2; justify-self: start; }
   }
   @media (max-width: 899px) {
-    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; --glow: 50% 62%; --glow-size: 62% 36%; }
+    .hero .petals { inset: 42% 0 0; }
     .hero-copy { padding: 24px var(--gutter) 36px; }
     .hero-copy .lead { margin-block: 30px 24px; }
     .hero-facts { margin-top: 24px; }
@@ -239,7 +331,7 @@
     /* The form follows its heading, so every "request" link lands on it. */
     .request-copy { display: contents; }
     .request-copy .steps { order: 1; margin-top: 0; }
-    .celebrations-photos { max-width: 560px; }
+    .celebrations-photos { position: static; max-width: 560px; }
     .footer-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     .copyright, .privacy, .footer-contact { grid-area: auto; }
     /* Last, so opening it moves nothing else. */
@@ -247,6 +339,7 @@
   }
   @media (max-width: 619px) {
     :root { --header: 64px; }
+    .hero-picks { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
     .mobile-bar { @apply bg-white; position: fixed; z-index: 40; inset: auto 0 0; display: flex; gap: 10px; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--color-line); transform: translateY(110%); transition: transform 200ms; }
     .mobile-bar[data-visible] { transform: none; }
     .mobile-bar .button-primary { flex: 1; }

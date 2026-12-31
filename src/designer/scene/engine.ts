@@ -3,12 +3,13 @@
  * Nothing here knows about flowers. It only knows shapes, surfaces and light.
  */
 import { add, cross, flat, look, multiply, perspective, sides, unit, type Matrix, type Vec } from './math';
+import type { Hollow } from './girth';
 
 export type Shape = { position: Float32Array; normal: Float32Array; uv: Float32Array; index: Uint16Array | Uint32Array };
 /** How a surface takes the light. Colors are 0 to 1 in linear light. */
 export type Surface = {
-  /** `petal` colors a gray photo, `photo` uses one as it is, `paper`, `ribbon` and `plain` use `color`. */
-  kind: 'petal' | 'photo' | 'paper' | 'ribbon' | 'plain';
+  /** `petal` colors a gray photo, `photo` uses one as it is, `paper`, `ribbon` and `plain` use `color`. `wicker` is `color` with `inside` in its grain. */
+  kind: 'petal' | 'photo' | 'paper' | 'ribbon' | 'plain' | 'wicker';
   image?: WebGLTexture; color?: Vec; inside?: Vec; edge?: { color: Vec; width: number };
   /** 0 is a mirror, 1 is chalk. */
   rough?: number; shine?: number; metal?: boolean;
@@ -17,6 +18,8 @@ export type Surface = {
   /** How crinkled it is, how big the crinkles are, and lines woven across it, per inch. */ grain?: number; scale?: number; ribs?: number;
   /** Words printed on it: half its size, then the size of the words, in inches. `cut` leaves only the words. */
   print?: { size: readonly [number, number]; words: readonly [number, number]; ink: Vec; cut?: boolean };
+  /** Tweed: stitched checks of another color, this many inches apart. */ check?: { color: Vec; size: number };
+  /** What a cloth or paper is made of, or printed with. `size` is how big the pattern is, in inches; for a lace ribbon, its width. */ weft?: { kind: Weft; color?: Vec; size: number };
   /** Clear in the middle, bright at the rim. */ glass?: boolean;
   /** Gives off light of its own. */ glow?: number;
   /** Only a soft glow in the air, brightest in the middle. */ halo?: number;
@@ -24,14 +27,17 @@ export type Surface = {
   /** The paper roll behind everything. It turns to stay behind. */ backdrop?: boolean;
   /** A flat piece of the table, half this wide. Never seen: the finished shadow is kept on it, for while the bouquet is being turned. */ floor?: number;
 };
+/** `frayed` has no pattern, only a soft, torn edge. */
+export type Weft = 'dots' | 'news' | 'burlap' | 'lace' | 'wood' | 'frayed';
+const wefts: readonly Weft[] = ['dots', 'news', 'burlap', 'lace', 'wood', 'frayed'];
 export type Model = { shape: Shape; surface: Surface; /** Twelve numbers of placement and four of look for every copy. */ copies: Float32Array };
 export type Camera = { from: Vec; to: Vec; up: Vec; /** Half the height of the view, one inch away. */ height: number; blur?: number; /** How far the camera has walked around, clockwise from the front. The lights stay where they are, so shadows never slide. */ turn?: number };
-export type Scene = { models: Model[]; camera: Camera; center: Vec; reach: number; /** Keeps petals and leaves inside a paper cone or a box: height of the tie, half its width, how fast it opens, and its top. */ within?: readonly [number, number, number, number]; /** Where each flower meets its neighbors: eight planes a flower, four numbers each. The first row is empty. */ crowd?: Float32Array };
+export type Scene = { models: Model[]; camera: Camera; center: Vec; reach: number; /** Keeps petals and leaves inside a paper cone or a box: height of the tie, half its width, how fast it opens, and its top. */ within?: readonly [number, number, number, number]; /** Where each flower meets its neighbors: eight planes a flower, four numbers each. The first row is empty. */ crowd?: Float32Array; /** The inside of the paper, so no petal comes through it. */ hollow?: Hollow };
 /** A flower’s color and its row in `crowd` share one number. */
 export const rowSize = 64;
 export const neighbors = 8;
 
-const kinds = ['petal', 'photo', 'paper', 'ribbon', 'plain'];
+const kinds = ['petal', 'photo', 'paper', 'ribbon', 'plain', 'wicker'];
 const batch = 4;
 export const passes = 28;
 /** How many passes keep their shadows, to be used again in every frame while the bouquet is being turned. */
@@ -65,20 +71,60 @@ void main() {
 }`;
 
 /** Clear and sheer things let some of the light through as fine dots. Sheer ribbon has a solid woven edge. */
+/** Flowers stay inside whatever holds them. */
+const inside = `if (kind == 0 && world.y < within.w && length(world.xz) > within.y + max(0., world.y - within.x) * within.z) discard;
+  if (kind == 0 && hollowed.y > 0.) {
+    // Below the ribbon, nothing is wider than the waist.
+    float row = max(0., (world.y - hollowed.x) / hollowed.y);
+    if (row < 1. && length(world.xz) > textureLod(hollow, vec2(atan(world.x, world.z) / 6.2831853, row), 0.).r - .03) discard;
+  }`;
 const sheer = `float cover = kind == 3 ? mix(1., solid, smoothstep(.03, .07, at.x)) : solid;
+  float motif = 1.;
+  if (weft == 3) {
+    // Burlap: thick, uneven threads with small holes between them, until they are too fine to see.
+    vec2 p = at / weftSize; vec2 f = abs(fract(p) - .5);
+    float lot = fract(sin(floor(p.x) * 12.9 + floor(p.y) * 78.2) * 43758.5);
+    float hole = smoothstep(.30 + lot * .16, .42 + lot * .16, min(f.x, f.y));
+    cover = mix(1. - hole, .95, smoothstep(.3, .8, max(fwidth(p.x), fwidth(p.y))));
+  } else if (weft == 4) {
+    // Lace: flowers and small leaves joined by a fine net. On a ribbon they run along the middle, and the edge is scalloped.
+    vec2 p = kind == 3 ? vec2((weftSize * .5 - at.x) / weftSize, at.y / weftSize) : at / weftSize;
+    vec2 cell = kind == 3 ? vec2(p.x, fract(p.y) - .5) : vec2(fract(p.x + .5 * mod(floor(p.y), 2.)) - .5, fract(p.y) - .5);
+    float far = length(cell); float turn = atan(cell.y, cell.x);
+    float bloom = 1. - smoothstep(-.02, .02, far - .30 * (.72 + .28 * cos(turn * 6.)));
+    float eye_ = smoothstep(.035, .055, far) * (1. - .8 * (1. - smoothstep(.015, .035, abs(far - .15))) * step(.2, cos(turn * 6.)));
+    vec2 q = abs(cell) - vec2(.5, .5); float leaf_ = 1. - smoothstep(-.02, .02, length(q * vec2(1., 1.9)) - .17);
+    vec2 n = fract(mat2(.707, .707, -.707, .707) * p * (kind == 3 ? 9. : 13.)) - .5;
+    float net = smoothstep(.34, .42, max(abs(n.x), abs(n.y)));
+    net = mix(net, .30, smoothstep(.2, .6, fwidth(p.x * 13.) + fwidth(p.y * 13.)));
+    motif = max(bloom * eye_, leaf_);
+    cover = max(motif, net * .9);
+    if (kind == 3) {
+      float scallop = .10 * abs(sin(p.y * 9.4248)) * weftSize;
+      if (at.x < .10 * weftSize - scallop) discard;
+      cover = max(cover, 1. - smoothstep(.02, .035, abs(at.x - .11 * weftSize + scallop)));
+    }
+  } else if (weft == 6) {
+    // Torn cloth: loose threads along a soft edge.
+    float thread = floor(at.y * 46.); float loose = fract(sin(thread * 91.7) * 43758.5);
+    if (at.x < .085 * loose * loose + .012 * sin(at.y * 5.)) discard;
+    cover = solid;
+  }
   if (glass > .5) cover = mix(solid, 1., pow(1. - abs(dot(normalize(facing), normalize(eye - world))), 3.5) * .85);
   float ink = 0.;
   if (print.x > 0.) {
     vec2 word = vec2(at.x / print.z + .5, .5 - at.y / print.w);
     ink = texture(image, clamp(word, .002, .998)).r * step(abs(word.x - .5), .5) * step(abs(word.y - .5), .5);
   }
+  // The back of a card is blank.
+  if (cut < .5 && dot(facing, eye - world) < 0.) ink = 0.;
   if (cut > .5 && ink < .5) discard;
   if (cover < 1. && fract(fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) + seed) > cover) discard;`;
 const shadowFragment = `#version 300 es
 precision highp float;
-in vec3 world; in vec3 facing; in vec2 at; uniform sampler2D image; uniform vec3 eye; uniform vec4 print; uniform float cut; uniform float glass; uniform int kind; uniform float solid; uniform float seed; uniform vec4 within;
+in vec3 world; in vec3 facing; in vec2 at; uniform sampler2D image; uniform vec3 eye; uniform vec4 print; uniform float cut; uniform float glass; uniform int kind; uniform float solid; uniform float seed; uniform vec4 within; uniform sampler2D hollow; uniform vec2 hollowed; uniform int weft; uniform float weftSize;
 void main() {
-  if (kind == 0 && world.y < within.w && length(world.xz) > within.y + max(0., world.y - within.x) * within.z) discard;
+  ${inside}
   ${sheer} }`;
 
 const fragment = `#version 300 es
@@ -87,14 +133,14 @@ in vec3 world; in vec3 facing; in vec2 at; flat in vec4 tone;
 uniform int kind; uniform sampler2D image; uniform sampler2D ramps; uniform sampler2D noise; uniform sampler2DArray shadows; uniform float layer; uniform sampler2D table; uniform float tableWide; uniform vec3 tableGain; uniform vec3 tableOpen;
 uniform mat4 lamps[${batch}]; uniform vec3 toLamp[${batch}]; uniform vec3 power[${batch}]; uniform float span;
 uniform vec4 print; uniform float cut; uniform float glass; uniform float glow; uniform float halo; uniform vec3 inked; uniform vec3 eye; uniform vec3 color; uniform vec3 inside; uniform vec4 edge; uniform float rough; uniform float shine; uniform float metal;
-uniform float through; uniform float depth; uniform float solid; uniform float grain; uniform float seed; uniform float scale; uniform float ribs; uniform vec4 within;
+uniform float through; uniform float depth; uniform float solid; uniform float grain; uniform float seed; uniform float scale; uniform float ribs; uniform vec4 within; uniform sampler2D hollow; uniform vec2 hollowed; uniform vec4 check; uniform int weft; uniform float weftSize; uniform vec3 weftInk;
 out vec4 result;
 
 vec3 linear(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
 
 void main() {
   if (halo > 0.) { result = vec4(color * halo * pow(abs(dot(normalize(facing), normalize(eye - world))), 5.), 0.); return; }
-  if (kind == 0 && world.y < within.w && length(world.xz) > within.y + max(0., world.y - within.x) * within.z) discard;
+  ${inside}
   ${sheer}
   vec3 N = normalize(facing);
   vec3 V = normalize(eye - world);
@@ -114,9 +160,71 @@ void main() {
     float line = smoothstep(edge.w - .015, edge.w + .015, print.x > 0. ? min(print.x - abs(at.x), print.y - abs(at.y)) : at.y);
     base = mix(edge.rgb, base, line); gloss = mix(1., gloss, line); r = mix(.3, r, line);
   }
+  if (check.w > 0.) {
+    // Tweed: nubby threads, crossed by pairs of thick stitches, with faint broken threads between them.
+    vec2 fine = fwidth(at);
+    vec2 nub = at * 13.;
+    float close = 1. - smoothstep(.25, .8, max(fwidth(nub.x), fwidth(nub.y)));
+    float thread = sin(nub.x * 6.283) * sin(nub.y * 6.283 + floor(nub.x * 2.) * 1.3);
+    base *= .90 + .16 * texture(noise, at * .8).z + .12 * thread * close;
+    vec2 loose = (texture(noise, at * .37).xy - .5) * .05;
+    vec2 near = (fract((at + loose) / check.w) - .5) * check.w;
+    vec2 blur = max(vec2(.012), fine);
+    // Two rows of dashes each way, half a stitch apart.
+    vec2 row = 1. - smoothstep(vec2(.040) - blur * .5, vec2(.040) + blur, abs(abs(near) - .075));
+    vec2 step_ = at.yx / .21 + step(near, vec2(0.)) * .5;
+    vec2 dash = 1. - smoothstep(vec2(.34), vec2(.34) + max(vec2(.06), fine.yx / .21), abs(fract(step_) - .5));
+    // From far away the stitches blend into a line.
+    dash = mix(dash, vec2(.68), smoothstep(.25, .8, fine.yx / .21));
+    vec2 between = abs(fract(at / check.w * 3.) - .5) * check.w / 3.;
+    vec2 faint = (1. - smoothstep(vec2(.006), vec2(.006) + blur, between)) * smoothstep(.50, .62, vec2(texture(noise, at.yx * vec2(.9, .13)).z, texture(noise, at.xy * vec2(.9, .13) + .4).z));
+    float mark = max(max(row.x * dash.x, row.y * dash.y), max(faint.x, faint.y) * .5);
+    base = mix(base, check.rgb, mark * .94);
+  } else if (kind == 5) {
+    // Every strand has its own shade, with streaks along its length.
+    float strand = floor(at.x + .001);
+    float lot = fract(sin(strand * 12.9898) * 43758.5453);
+    float streak = texture(noise, vec2(at.x * .9 + lot, at.y * .035 + lot * 7.)).z;
+    float patch_ = texture(noise, vec2(at.y * .11 + lot * 3., lot)).z;
+    base = mix(color, inside, clamp(smoothstep(.42, .95, streak) * .75 + smoothstep(.55, .9, patch_) * .35, 0., 1.)) * (.86 + .24 * lot);
+  }
+  if (weft == 1) {
+    // Dots in staggered rows.
+    vec2 p = at / weftSize; p.x += .5 * mod(floor(p.y), 2.);
+    float far = length(fract(p) - .5); float soft = max(fwidth(at.x), fwidth(at.y)) / weftSize + .01;
+    base = mix(weftInk, base, smoothstep(.20 - soft, .20 + soft, far));
+  } else if (weft == 2) {
+    // A page of newsprint: columns of small words under headlines, too small to read.
+    vec2 p = at / weftSize; float column = floor(p.x / 2.1); float x = fract(p.x / 2.1) * 2.1;
+    float shift = fract(sin(column * 47.3) * 437.5) * 3.; float block = floor((p.y + shift) / 3.2); float y = fract((p.y + shift) / 3.2) * 3.2;
+    bool head = y > 2.78; float high = head ? .20 : .125;
+    float row = floor(y / high); float line = fract(y / high) - .5;
+    float letter = head ? .095 : .052; float spot_ = floor(x / letter);
+    float lot = fract(sin(spot_ * 12.98 + row * 78.23 + block * 39.4 + column * 11.7) * 43758.5);
+    float ends = head ? 1.75 : 1.88 - .5 * step(.86, fract(sin(row * 7.7 + block * 3.1 + column) * 437.5));
+    float word = step(.15, lot) * step(.08, x) * step(x, ends);
+    float inside_ = smoothstep(.36, .30, abs(line)) * (head ? step(.2, fract(x / letter)) * max(step(fract(x / letter), .45), step(.45, fract(lot * 13. + floor(line * 5.) * .37))) : .55 + .45 * step(.5, fract(lot * 7.)));
+    vec2 fine = fwidth(p) / vec2(letter, high);
+    base = mix(base, weftInk, mix(word * inside_, .36 * word, smoothstep(.35, 1., max(fine.x, fine.y))) * (head ? .88 : .72));
+  } else if (weft == 3) {
+    // Each thread goes over one and under the next.
+    vec2 p = at / weftSize; vec2 f = fract(p) - .5; float over = mod(floor(p.x) + floor(p.y), 2.);
+    float close = 1. - smoothstep(.25, .8, max(fwidth(p.x), fwidth(p.y)));
+    float round_ = over > .5 ? cos(f.x * 2.6) * (.82 + .18 * cos(f.y * 6.283)) : cos(f.y * 2.6) * (.82 + .18 * cos(f.x * 6.283));
+    base *= mix(.86, .52 + .52 * round_, close) * (.80 + .36 * texture(noise, over > .5 ? vec2(floor(p.x) * .137, at.y * .05) : vec2(floor(p.y) * .173, at.x * .05)).z);
+  } else if (weft == 4) base *= mix(.90, 1., motif);
+  else if (weft == 5) {
+    // Planks with a long, wavy grain.
+    float plank = floor(world.y / weftSize); float in_ = fract(world.y / weftSize) * weftSize; float lot = fract(sin(plank * 12.98 + 4.) * 437.5);
+    float wave = texture(noise, vec2(at.x * .012 + lot, in_ * .05 + lot * 3.)).x;
+    float ring = .5 + .5 * sin((in_ * 2.4 + wave * 7. + lot * 6.) * 6.283);
+    float streak = texture(noise, vec2(at.x * .018 + lot * 5., world.y * 1.1)).z;
+    base = mix(base, weftInk, clamp(ring * .30 + smoothstep(.45, .85, streak) * .55, 0., 1.)) * (.88 + .22 * lot);
+    base *= .30 + .70 * smoothstep(.0, .045, min(in_, weftSize - in_));
+  }
   // How far this point is from the edge of the cloth or paper, and how far along.
   vec2 cloth = print.x > 0. ? vec2(min(print.x - abs(at.x), print.y - abs(at.y)), at.x) : at;
-  if (kind == 3) {
+  if (kind == 3 && weft == 0) {
     // Woven cloth: a fine line inside each edge, and threads you only notice up close.
     float line = (cloth.x - .06) / .022;
     base *= 1. - .20 * exp(-line * line);
@@ -234,6 +342,7 @@ export class Engine {
   private noise: WebGLTexture;
   private blank: WebGLTexture;
   private crowd: WebGLTexture;
+  private hollow: WebGLTexture;
   private shapes = new Map<Shape, { buffers: WebGLBuffer[]; index: WebGLBuffer; type: number }>();
   private ready: { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; model: Model; copies: number; type: number }[] = [];
   private scene?: Scene;
@@ -264,6 +373,7 @@ export class Engine {
     this.ramps = gl.createTexture();
     this.noise = gl.createTexture();
     this.crowd = gl.createTexture();
+    this.hollow = gl.createTexture();
     this.blank = this.image({ data: new Uint8Array([255, 255, 255, 255]), size: 1 });
   }
 
@@ -340,6 +450,13 @@ export class Engine {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, neighbors, scene.crowd.length / 4 / neighbors, 0, gl.RGBA, gl.FLOAT, scene.crowd as Float32Array<ArrayBuffer>);
       for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, name, gl.NEAREST);
     }
+    if (scene.hollow) {
+      const { data, turns, rows } = scene.hollow;
+      gl.bindTexture(gl.TEXTURE_2D, this.hollow);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, turns, rows, 0, gl.RED, gl.FLOAT, data as Float32Array<ArrayBuffer>);
+      for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, name, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
     this.ready = scene.models.filter(model => model.copies.length).map(model => {
       const { buffers, index, type } = this.upload(model.shape);
       const vao = gl.createVertexArray();
@@ -401,6 +518,7 @@ export class Engine {
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
     const { shadow, scene: main } = this.programs;
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, scene.crowd ? this.crowd : this.blank);
+    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, scene.hollow ? this.hollow : this.blank);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.blank);
     gl.useProgram(shadow.id);
     gl.uniform1f(shadow.at.seed, seed); gl.uniform1i(shadow.at.image, 0);
@@ -492,7 +610,9 @@ export class Engine {
   private draw(at: Record<string, WebGLUniformLocation | null>, view: Matrix, shadow: boolean, table = false, kept = 0) {
     const { gl } = this;
     gl.uniformMatrix4fv(at.view, false, view);
-    gl.uniform1i(at.crowd, 4);
+    gl.uniform1i(at.crowd, 4); gl.uniform1i(at.hollow, 6);
+    const { hollow } = this.scene!;
+    gl.uniform2f(at.hollowed, hollow?.low ?? 0, hollow ? hollow.high - hollow.low : 0);
     for (const { vao, model, copies, type } of this.ready) {
       const { surface } = model;
       if (table !== !!surface.floor) continue;
@@ -504,6 +624,7 @@ export class Engine {
       const { print } = surface;
       gl.uniform4f(at.print, ...(print ? [...print.size, ...print.words] : [0, 0, 1, 1]) as [number, number, number, number]);
       gl.uniform1f(at.cut, print?.cut ? 1 : 0); gl.uniform1f(at.glass, surface.glass ? 1 : 0);
+      gl.uniform1i(at.weft, surface.weft ? wefts.indexOf(surface.weft.kind) + 1 : 0); gl.uniform1f(at.weftSize, surface.weft?.size ?? 1);
       // Clear film casts a faint shadow.
       gl.uniform1f(at.solid, (surface.solid ?? 1) * (shadow && surface.solid ? .6 : 1));
       if (at.color) {
@@ -511,7 +632,8 @@ export class Engine {
         const { color = [.8, .8, .8], edge } = surface;
         gl.uniform3fv(at.inked, print?.ink ?? color);
         gl.uniform3fv(at.color, color); gl.uniform3fv(at.inside, surface.inside ?? color);
-        gl.uniform4f(at.edge, ...(edge?.color ?? color), edge?.width ?? -1);
+        gl.uniform4f(at.edge, ...(edge?.color ?? color), edge?.width ?? -1); gl.uniform4f(at.check, ...(surface.check?.color ?? color), surface.check?.size ?? 0);
+        gl.uniform3fv(at.weftInk, surface.weft?.color ?? color);
         gl.uniform1f(at.rough, surface.rough ?? .6); gl.uniform1f(at.shine, surface.shine ?? 0); gl.uniform1f(at.metal, surface.metal ? 1 : 0); gl.uniform1f(at.glow, surface.glow ?? 0); gl.uniform1f(at.halo, surface.halo ?? 0);
         gl.uniform1f(at.through, surface.through ?? 0); gl.uniform1f(at.depth, surface.depth ?? .3); gl.uniform1f(at.grain, surface.grain ?? 0);
         gl.uniform1f(at.scale, .11 / (surface.scale ?? 1)); gl.uniform1f(at.ribs, (surface.ribs ?? 0) * 6.283);

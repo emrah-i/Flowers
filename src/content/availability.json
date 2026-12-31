@@ -1,0 +1,520 @@
+{
+  "types": {
+    "wrapped": true,
+    "grand": true,
+    "single": true,
+    "box": true,
+    "basket": true,
+    "vase": true,
+    "round": true,
+    "garden": true,
+    "cascade": true,
+    "arm": true,
+    "posy": true,
+    "boutonniere": true,
+    "corsage": true
+  },
+  "sizes": {
+    "wrapped": {
+      "small": true,
+      "medium": true,
+      "large": true,
+      "extra-large": true
+    },
+    "grand": {
+      "25": true,
+      "50": true,
+      "75": true,
+      "100": true,
+      "150": true,
+      "200": true
+    },
+    "single": {
+      "one": true,
+      "three": true,
+      "five": true
+    },
+    "box": {
+      "small": true,
+      "medium": true,
+      "large": true
+    },
+    "basket": {
+      "small": true,
+      "medium": true,
+      "large": true,
+      "extra-large": true
+    },
+    "vase": {
+      "small": true,
+      "medium": true,
+      "large": true,
+      "extra-large": true
+    },
+    "round": {
+      "small": true,
+      "classic": true,
+      "full": true
+    },
+    "garden": {
+      "small": true,
+      "classic": true,
+      "full": true
+    },
+    "cascade": {
+      "small": true,
+      "classic": true,
+      "full": true
+    },
+    "arm": {
+      "slim": true,
+      "classic": true,
+      "full": true
+    },
+    "posy": {
+      "mini": true,
+      "classic": true,
+      "full": true
+    },
+    "boutonniere": {
+      "small": true,
+      "classic": true,
+      "full": true
+    },
+    "corsage": {
+      "small": true,
+      "classic": true,
+      "full": true
+    }
+  },
+  "flowers": {
+    "rose": true,
+    "garden-rose": true,
+    "peony": true,
+    "ranunculus": true,
+    "tulip": true,
+    "spray-rose": true,
+    "lisianthus": true,
+    "hydrangea": true,
+    "carnation": true,
+    "lily": true,
+    "orchid": true,
+    "calla": true,
+    "dahlia": true,
+    "anemone": true,
+    "gerbera": true,
+    "sunflower": true
+  },
+  "flowerColors": {
+    "rose": {
+      "red": true,
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "fuchsia": true,
+      "peach": true,
+      "coral": true,
+      "orange": true,
+      "yellow": true,
+      "burgundy": true,
+      "mauve": true,
+      "lavender": true,
+      "purple": true,
+      "blue": true,
+      "navy": true,
+      "black": true,
+      "emerald": true,
+      "gold": true
+    },
+    "garden-rose": {
+      "blush": true,
+      "white": true,
+      "cream": true,
+      "pink": true,
+      "peach": true,
+      "coral": true,
+      "yellow": true,
+      "burgundy": true,
+      "mauve": true
+    },
+    "peony": {
+      "blush": true,
+      "white": true,
+      "pink": true,
+      "fuchsia": true,
+      "coral": true,
+      "burgundy": true
+    },
+    "ranunculus": {
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "fuchsia": true,
+      "peach": true,
+      "coral": true,
+      "orange": true,
+      "yellow": true,
+      "red": true,
+      "burgundy": true
+    },
+    "tulip": {
+      "white": true,
+      "cream": true,
+      "yellow": true,
+      "orange": true,
+      "coral": true,
+      "red": true,
+      "pink": true,
+      "fuchsia": true,
+      "lavender": true,
+      "purple": true,
+      "burgundy": true
+    },
+    "spray-rose": {
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "fuchsia": true,
+      "peach": true,
+      "coral": true,
+      "yellow": true,
+      "red": true,
+      "burgundy": true,
+      "mauve": true,
+      "lavender": true
+    },
+    "lisianthus": {
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "peach": true,
+      "lavender": true,
+      "purple": true,
+      "green": true
+    },
+    "hydrangea": {
+      "white": true,
+      "blue": true,
+      "pink": true,
+      "lavender": true,
+      "purple": true,
+      "green": true
+    },
+    "carnation": {
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "fuchsia": true,
+      "peach": true,
+      "red": true,
+      "burgundy": true,
+      "lavender": true,
+      "purple": true,
+      "green": true
+    },
+    "lily": {
+      "white": true,
+      "pink": true,
+      "fuchsia": true,
+      "yellow": true,
+      "orange": true,
+      "burgundy": true
+    },
+    "orchid": {
+      "white": true,
+      "blush": true,
+      "fuchsia": true,
+      "lavender": true,
+      "purple": true,
+      "yellow": true,
+      "green": true
+    },
+    "calla": {
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "yellow": true,
+      "orange": true,
+      "burgundy": true,
+      "purple": true
+    },
+    "dahlia": {
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "peach": true,
+      "coral": true,
+      "orange": true,
+      "yellow": true,
+      "red": true,
+      "burgundy": true,
+      "purple": true
+    },
+    "anemone": {
+      "white": true,
+      "blush": true,
+      "pink": true,
+      "fuchsia": true,
+      "red": true,
+      "burgundy": true,
+      "lavender": true,
+      "purple": true,
+      "blue": true
+    },
+    "gerbera": {
+      "white": true,
+      "cream": true,
+      "blush": true,
+      "pink": true,
+      "fuchsia": true,
+      "peach": true,
+      "coral": true,
+      "orange": true,
+      "yellow": true,
+      "red": true,
+      "burgundy": true
+    },
+    "sunflower": {
+      "yellow": true,
+      "orange": true,
+      "burgundy": true
+    }
+  },
+  "patterns": {
+    "grouped": true,
+    "rings": true,
+    "fade": true,
+    "heart": true
+  },
+  "greenery": {
+    "eucalyptus": true,
+    "ruscus": true,
+    "olive": true,
+    "fern": true,
+    "dusty-miller": true
+  },
+  "fillers": {
+    "babys-breath": true,
+    "waxflower": true,
+    "limonium": true,
+    "astilbe": true
+  },
+  "wrapShapes": {
+    "pointed": true,
+    "smooth": true,
+    "fan": true,
+    "cone": true,
+    "pleated": true,
+    "ruffled": true
+  },
+  "papers": {
+    "matte": true,
+    "gilded": true,
+    "edged": true,
+    "kraft": true,
+    "tissue": true,
+    "film": true,
+    "mesh": true,
+    "tweed": true,
+    "two-tone": true,
+    "frosted": true,
+    "pearl": true,
+    "dots": true,
+    "newsprint": true,
+    "burlap": true,
+    "lace": true,
+    "none": true
+  },
+  "paperColors": {
+    "white": true,
+    "ivory": true,
+    "champagne": true,
+    "blush": true,
+    "rose": true,
+    "red": true,
+    "merlot": true,
+    "lavender": true,
+    "blue": true,
+    "sage": true,
+    "green": true,
+    "black": true,
+    "gold": true,
+    "coral": true,
+    "fuchsia": true,
+    "purple": true,
+    "navy": true
+  },
+  "frills": {
+    "tissue": true,
+    "tulle": true
+  },
+  "boxShapes": {
+    "round": true,
+    "square": true,
+    "heart": true,
+    "long": true,
+    "bag": true
+  },
+  "boxFinishes": {
+    "smooth": true,
+    "velvet": true,
+    "wood": true
+  },
+  "boxColors": {
+    "white": true,
+    "ivory": true,
+    "champagne": true,
+    "blush": true,
+    "rose": true,
+    "red": true,
+    "merlot": true,
+    "lavender": true,
+    "blue": true,
+    "sage": true,
+    "green": true,
+    "black": true,
+    "gold": true,
+    "coral": true,
+    "fuchsia": true,
+    "purple": true,
+    "navy": true
+  },
+  "vaseShapes": {
+    "cylinder": true,
+    "flared": true,
+    "cube": true,
+    "jar": true,
+    "bowl": true
+  },
+  "vaseFinishes": {
+    "clear": true,
+    "white": true,
+    "black": true,
+    "gold": true
+  },
+  "basketShapes": {
+    "round": true,
+    "oval": true,
+    "rectangle": true,
+    "tall": true
+  },
+  "basketWeaves": {
+    "willow": true,
+    "braided": true,
+    "splint": true
+  },
+  "basketHandles": {
+    "tall": true,
+    "side": true,
+    "none": true
+  },
+  "basketColors": {
+    "natural": true,
+    "honey": true,
+    "brown": true,
+    "dark": true,
+    "whitewash": true,
+    "white": true,
+    "gray": true,
+    "black": true,
+    "pink": true,
+    "lavender": true,
+    "blue": true,
+    "sage": true
+  },
+  "basketLinings": {
+    "tissue": true
+  },
+  "ribbons": {
+    "satin": true,
+    "velvet": true,
+    "organza": true,
+    "grosgrain": true,
+    "twine": true,
+    "chiffon": true,
+    "lace": true,
+    "burlap": true,
+    "raffia": true
+  },
+  "ribbonColors": {
+    "white": true,
+    "ivory": true,
+    "champagne": true,
+    "blush": true,
+    "rose": true,
+    "red": true,
+    "merlot": true,
+    "lavender": true,
+    "blue": true,
+    "sage": true,
+    "green": true,
+    "black": true,
+    "gold": true,
+    "coral": true,
+    "fuchsia": true,
+    "purple": true,
+    "navy": true
+  },
+  "ribbonSizes": {
+    "slim": true,
+    "classic": true,
+    "wide": true,
+    "grand": true
+  },
+  "ties": {
+    "bow": true,
+    "double": true,
+    "tails": true,
+    "knot": true
+  },
+  "bowSpots": {
+    "front": true,
+    "handle": true
+  },
+  "extras": {
+    "card": true,
+    "crown": true,
+    "butterflies": true,
+    "pearls": true,
+    "gems": true,
+    "glitter": true,
+    "topper": true,
+    "lights": true,
+    "trim": true,
+    "chocolates": true,
+    "foils": true,
+    "teddy": true,
+    "balloon": true,
+    "candle": true,
+    "strawberries": true,
+    "spare-vase": true
+  },
+  "metals": {
+    "gold": true,
+    "silver": true
+  },
+  "toppers": {
+    "birthday": true,
+    "love": true,
+    "anniversary": true,
+    "congrats": true,
+    "marry": true,
+    "valentine": true,
+    "mother": true,
+    "grad": true,
+    "thanks": true,
+    "getwell": true,
+    "baby": true
+  },
+  "writing": {
+    "letters": true,
+    "banner": true
+  }
+}

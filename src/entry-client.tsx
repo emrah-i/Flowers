@@ -1,11 +1,14 @@
 import { hydrate, render } from 'solid-js/web';
 import App, { isDesigner } from './App';
 import { site } from './shared/content';
+import { pickFor, shopDay } from './shared/daily';
 import './styles.css';
 
 const root = document.getElementById('root')!;
 const path = window.location.pathname;
-const view = () => <App path={path} />;
+// The page says which bouquet it was built to open with, so the two always agree.
+const firstHero = Number(document.querySelector<HTMLElement>('.hero')?.dataset.first ?? pickFor(shopDay()));
+const view = () => <App path={path} firstHero={firstHero} />;
 if (isDesigner(path)) {
   // Loaded only here, so the home page stays small.
   import('./designer/Designer').then(({ Designer }) => {

@@ -1,5 +1,5 @@
 // Saves the small pictures in the designer's menus and the bouquets at the top of the home page, photographed by the designer itself.
-// Usage: node scripts/designer/thumbnails.mjs [start of a name, or hero, scene, or scene:its-name]   (run again after changing looks, flowers, paper or ribbon)
+// Usage: node scripts/designer/thumbnails.mjs [start of a name, or hero, petals, scene, or scene:its-name]   (run again after changing looks, flowers, paper or ribbon)
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -44,6 +44,11 @@ try {
     }
     await writeFile(join(root, 'src/content/heroes.json'), `[\n${heroes.map(item => `  ${JSON.stringify(item)}`).join(',\n')}\n]\n`);
     count += heroes.length;
+  }
+  if (!wanted || wanted === 'petals') {
+    const strip = await page.evaluate(side => Thumbnails.petals(side), 480);
+    await sharp(Buffer.from(strip.split(',')[1], 'base64')).resize(480).webp({ quality: 80, alphaQuality: 90, effort: 6 }).toFile(join(root, 'public/images/petals.webp'));
+    count++;
   }
   if (!wanted || wanted.startsWith('scene')) for (let index = 0; ; index++) {
     const made = await page.evaluate(([at, only]) => Thumbnails.scene(at, only), [index, wanted.split(':')[1] ?? '']);

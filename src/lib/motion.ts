@@ -1,37 +1,67 @@
-/** Scrolling and drawing that only the browser can do. Both return a function that stops them. */
+/** Scrolling and movement that only the browser can do. Each returns a function that stops it. */
 
-function goTo(id: string, behavior: ScrollBehavior) {
-  const target = document.getElementById(id);
-  if (!target) return false;
-  target.scrollIntoView({ behavior, block: 'start' });
-  // The next Tab carries on from here, as it would after a normal link.
+let timer: ReturnType<typeof setTimeout> | undefined;
+const stop = () => clearTimeout(timer);
+
+/** The next Tab carries on from here, as it would after a normal link. */
+function focusOn(target: HTMLElement) {
   if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
-  return true;
 }
 
-/** Links within the page scroll there smoothly and leave the address alone. */
+/**
+ * Glides to a part of the page. Safari drops its own smooth scrolling when something else moves at the same moment,
+ * so this checks that it arrived and finishes the trip if not.
+ */
+function glideTo(target: HTMLElement) {
+  focusOn(target);
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  let last = NaN;
+  let still = 0;
+  const go = () => {
+    if (scrollY === last && still++ > 5) return;
+    if (scrollY === last || Number.isNaN(last)) target.scrollIntoView({ behavior });
+    last = scrollY;
+    timer = setTimeout(go, 150);
+  };
+  stop();
+  go();
+}
+
+/** Links within the page glide there and leave the address alone. */
 export function scrollLinks() {
-  const forget = () => history.replaceState(history.state, '', location.pathname + location.search);
-  if (location.hash && goTo(location.hash.slice(1), 'instant')) forget();
+  const arrived = document.getElementById(location.hash.slice(1));
+  if (arrived) {
+    focusOn(arrived);
+    arrived.scrollIntoView({ behavior: 'instant' });
+    history.replaceState(history.state, '', location.pathname + location.search);
+  }
   const follow = (event: MouseEvent) => {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = (event.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (link && goTo(link.hash.slice(1), calm ? 'instant' : 'smooth')) event.preventDefault();
+    const target = document.getElementById((event.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]')?.hash.slice(1) ?? '');
+    if (!target) return;
+    event.preventDefault();
+    glideTo(target);
   };
+  // Someone who scrolls by hand is in charge.
+  const hand = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
   document.addEventListener('click', follow);
-  return () => document.removeEventListener('click', follow);
+  for (const type of hand) addEventListener(type, stop, { passive: true });
+  return () => { stop(); document.removeEventListener('click', follow); for (const type of hand) removeEventListener(type, stop); };
 }
 
-/** Ribbons below the screen wait undrawn, then draw themselves once they are well in view. */
-export function drawRibbons() {
+/**
+ * Parts further down the page wait, then come in once they are in view: `data-draw` draws a ribbon, `data-reveal` fades,
+ * and `data-reveal="each"` brings in what is inside one by one. Only this script hides anything, so the page is complete without it.
+ */
+export function revealOnScroll() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   const watch = new IntersectionObserver(entries => {
-    for (const { isIntersecting, target } of entries) if (isIntersecting) { target.classList.remove('undrawn'); watch.unobserve(target); }
-  }, { rootMargin: '0px 0px -20% 0px' });
-  for (const ribbon of document.querySelectorAll('[data-draw]')) if (ribbon.getBoundingClientRect().top > innerHeight * .8) {
-    ribbon.classList.add('undrawn');
-    watch.observe(ribbon);
+    for (const { isIntersecting, target } of entries) if (isIntersecting) { target.classList.remove('waiting'); watch.unobserve(target); }
+  }, { rootMargin: '0px 0px -14% 0px' });
+  for (const part of document.querySelectorAll('[data-draw], [data-reveal]')) if (part.getBoundingClientRect().top > innerHeight * .86) {
+    part.classList.add('waiting');
+    watch.observe(part);
   }
   return () => watch.disconnect();
 }

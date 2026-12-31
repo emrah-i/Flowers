@@ -52,8 +52,8 @@ export class Studio {
     });
     const from = orbit(bouquet, width / height, room);
     const camera = place ? from(place) : aim(bouquet, width / height, room);
-    const { center, reach, within, crowd } = bouquet;
-    this.engine.show({ models, camera, center, reach, within, crowd }, width, height, shape => this.shapes.has(shape));
+    const { center, reach, within, crowd, hollow } = bouquet;
+    this.engine.show({ models, camera, center, reach, within, crowd, hollow }, width, height, shape => this.shapes.has(shape));
     return { bouquet, camera, aspect: width / height, from };
   }
   /** Takes the same bouquet from another place, without setting it out again. */

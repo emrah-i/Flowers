@@ -6,25 +6,26 @@ import { Hero } from './components/Hero';
 import { Icon } from './components/Icon';
 import { Logo } from './components/Logo';
 import { MobileBar } from './components/MobileBar';
+import { Petals } from './components/Petals';
 import { Photo } from './components/Photo';
 import { RequestForm } from './components/RequestForm';
 import { Reviews } from './components/Reviews';
-import { Bow, RingsOnRibbon, Underlined } from './components/Ribbon';
+import { Bow, LongRibbon, RingsOnRibbon, Underlined } from './components/Ribbon';
 import heroes from './content/heroes.json';
-import { drawRibbons, scrollLinks } from './lib/motion';
+import { revealOnScroll, scrollLinks } from './lib/motion';
 import { selectItem } from './lib/selection';
 import { bouquets, celebration, price, site, steps, telephone } from './shared/content';
 
 function Bouquets() {
   return <section id="bouquets" aria-labelledby="bouquets-title">
     <div class="shell section">
-      <div class="section-head">
+      <div class="section-head" data-reveal>
         <h2 id="bouquets-title">Start With a <Underlined>Bouquet</Underlined></h2>
         <p>Every one is made for your day, in your colors. The price is where each one starts.</p>
       </div>
       <ul role="list" class="bouquets">
-        <For each={bouquets}>{item => <li class="bouquet">
-          <Photo id={item.photo} sizes="(min-width: 1000px) 30vw, (min-width: 620px) 45vw, 40vw" />
+        <For each={bouquets}>{item => <li class="bouquet" data-reveal>
+          <div class="bouquet-photo"><Photo id={item.photo} sizes="(min-width: 1000px) 23vw, (min-width: 620px) 45vw, 40vw" /></div>
           <div>
             <h3>{item.name}</h3>
             <p>{item.line}</p>
@@ -36,13 +37,13 @@ function Bouquets() {
         </li>}</For>
       </ul>
       <p class="picture-note">These are computer pictures from our designer. Real flowers vary in shape and shade.</p>
-      <div class="design-own">
+      <div class="design-own" data-reveal>
         <div class="design-own-pictures" aria-hidden="true">
-          <For each={['box', 'wrapped', 'round']}>{name => <img src={`/images/design-${name}.webp`} width="200" height="235" alt="" loading="lazy" />}</For>
+          <For each={['basket', 'round-wrap', 'box']}>{name => <img src={`/images/design-${name}.webp`} width="200" height="235" alt="" loading="lazy" />}</For>
         </div>
         <div>
           <h3>Have Your Own Idea?</h3>
-          <p>Choose the flowers, greenery, and ribbon, and watch a computer picture of your bouquet come together.</p>
+          <p>Choose the flowers, then a basket, a box, or paper with a pointed or round edge, and watch a computer picture of your bouquet come together.</p>
         </div>
         <a class="button button-quiet" href="/design">Design Your Own Bouquet</a>
       </div>
@@ -50,14 +51,14 @@ function Bouquets() {
   </section>;
 }
 
-const bridalDesign = heroes.find(item => item.id === 'white-bridal')!.design;
+const bridalDesign = heroes.find(item => item.id === 'bridal')!.design;
 function Celebrations() {
-  return <section id="celebrations" class="bg-blush" aria-labelledby="celebrations-title">
+  return <section id="celebrations" class="celebrations-section" aria-labelledby="celebrations-title">
     <div class="shell section celebrations">
-      <div class="celebrations-photos">
+      <div class="celebrations-photos" data-reveal="each">
         <For each={['cascade', 'henna', 'boutonniere', 'anniversary', 'baby'] as const}>{id => <Photo id={id} sizes="(min-width: 900px) 22vw, 45vw" />}</For>
       </div>
-      <div>
+      <div data-reveal>
         <h2 id="celebrations-title">Flowers for the <Underlined>Whole Celebration</Underlined></h2>
         <p class="lead after-heading">From the engagement to the baby’s celebration, one florist who knows your colors.</p>
         <RingsOnRibbon />
@@ -76,7 +77,7 @@ function Celebrations() {
 
 function Questions() {
   return <section id="questions" aria-labelledby="questions-title">
-    <div class="shell section questions">
+    <div class="shell section questions" data-reveal="each">
       <div>
         <h2 id="questions-title">Good to <Underlined>Know</Underlined></h2>
         <p class="after-heading">Something else on your mind? {telephone
@@ -90,14 +91,16 @@ function Questions() {
 
 function Request() {
   return <section id="request" class="request" aria-labelledby="request-title">
+    <LongRibbon />
+    <Petals />
     <div class="shell section request-grid">
       <div class="request-copy">
-        <h2 id="request-title">Tell Us the Day. <Underlined>We’ll Tie the Bow.</Underlined></h2>
-        <ol role="list" class="steps">
+        <h2 id="request-title" data-reveal>Tell Us the Day. <Underlined>We’ll Tie the Bow.</Underlined></h2>
+        <ol role="list" class="steps" data-reveal="each">
           <For each={steps}>{step => <li><h3>{step.title}</h3><p>{step.line}</p></li>}</For>
         </ol>
       </div>
-      <div class="request-card"><Bow /><RequestForm /></div>
+      <div class="request-card" data-reveal><Bow /><RequestForm /></div>
     </div>
   </section>;
 }
@@ -141,13 +144,13 @@ function DesignPlaceholder() {
 
 export const isDesigner = (path: string) => /^\/design(?:\/|\.html)?$/.test(path);
 
-export default function App(props: { path: string }) {
-  onMount(() => { for (const stop of [scrollLinks(), drawRibbons()]) onCleanup(stop); });
+export default function App(props: { path: string; firstHero?: number }) {
+  onMount(() => { for (const stop of [scrollLinks(), revealOnScroll()]) onCleanup(stop); });
   return <Show when={props.path === '/' || props.path === '/index.html'} fallback={isDesigner(props.path) ? <DesignPlaceholder /> : <NotFound />}>
     <a href="#main" class="skip-link">Skip to content</a>
     <Header />
     <main id="main" tabindex="-1">
-      <Hero />
+      <Hero first={props.firstHero ?? 0} />
       <Bouquets />
       <Celebrations />
       <Reviews />

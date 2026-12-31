@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { site } from '../shared/content';
+import { pickFor, shopDay, startPath } from '../shared/daily';
 import { photoLimit } from '../shared/photo';
 import { validateInquiry } from './inquiry';
 import type { Env } from './env';
@@ -98,6 +99,12 @@ async function verifyTurnstile(token: string, secret: string, hostname: string) 
 }
 
 app.all('/api/*', context => context.json({ message: 'Endpoint not found.' }, 404));
+// The home page opens with a different bouquet each day. If that page is missing, the usual one still loads.
+app.get('/', async context => {
+  const page = await context.env.ASSETS.fetch(new Request(new URL(startPath(pickFor(shopDay())), context.req.url), context.req.raw));
+  return page.ok || page.status === 304 ? page : context.env.ASSETS.fetch(context.req.raw);
+});
+app.get('/start/*', context => context.redirect('/', 302));
 app.all('*', context => context.env.ASSETS.fetch(context.req.raw));
 app.onError((error, context) => {
   console.error(JSON.stringify({ event: 'request_failed', name: error.name }));

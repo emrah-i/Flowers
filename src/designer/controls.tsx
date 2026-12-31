@@ -2,11 +2,11 @@ import { Dynamic } from 'solid-js/web';
 import { createEffect, createMemo, createSignal, For, on, onCleanup, Show, type JSX } from 'solid-js';
 
 type Option<T extends string> = { id: T; name: string };
-type Group<T extends string, O extends Option<T>> = { name: string; legend: string; hideLegend?: boolean; options: readonly O[]; value: T; onChange: (value: T) => void };
+type Group<T extends string, O extends Option<T>> = { name: string; legend: string; hideLegend?: boolean; /** Shown even when there is only one to pick. */ always?: boolean; options: readonly O[]; value: T; onChange: (value: T) => void };
 
 /** Every choice is a real radio group, so arrow keys and screen readers work without extra code. */
 function Radios<T extends string, O extends Option<T>>(props: Group<T, O> & { class: string; item: string; children: (option: O) => JSX.Element }) {
-  return <fieldset class="d-group">
+  return <Show when={props.options.length > (props.always ? 0 : 1)}><fieldset class="d-group">
     <legend classList={{ 'field-label': true, 'sr-only': props.hideLegend }}>{props.legend}</legend>
     <div class={props.class}>
       <For each={props.options}>{option => <label class={props.item}>
@@ -14,7 +14,7 @@ function Radios<T extends string, O extends Option<T>>(props: Group<T, O> & { cl
         {props.children(option)}
       </label>}</For>
     </div>
-  </fieldset>;
+  </fieldset></Show>;
 }
 
 export function Segments<T extends string>(props: Group<T, Option<T>>) {
@@ -30,7 +30,7 @@ export function Tiles<T extends string, O extends Option<T> & { line?: string }>
 
 export function Swatches<T extends string>(props: Group<T, Option<T> & { tone: string }>) {
   const chosen = () => props.options.find(option => option.id === props.value)?.name;
-  return <Radios {...props} class="d-swatches" item="d-swatch" legend={`${props.legend}: ${chosen()}`}>{option => <>
+  return <Radios {...props} always class="d-swatches" item="d-swatch" legend={`${props.legend}: ${chosen()}`}>{option => <>
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill={option.tone} /></svg><span class="sr-only">{option.name}</span>
   </>}</Radios>;
 }

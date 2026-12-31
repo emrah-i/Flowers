@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { favorites, pickFor, shopDay, turnsFrom } from '../../src/shared/daily';
 import { futureDate } from '../fixtures';
 
 /** Measures the real position. `toBeInViewport` can report a stale answer when the computer is busy. */
@@ -51,16 +52,57 @@ test('keeps the main button on the first screen', async ({ page, isMobile }) => 
   }
 });
 
+/** The bouquets in the hero, in the order they take turns today. */
+async function lineup(page: Page) {
+  const names = await page.locator('.hero-picks button').evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')!));
+  const first = Number(await page.locator('.hero').getAttribute('data-first'));
+  return turnsFrom(first).map(index => names[index]);
+}
+const showing = (page: Page, name: string, timeout = 5000) => expect(page.locator('.hero-bouquet.active')).toHaveAttribute('alt', `${name}, made in our designer`, { timeout });
+
+test('the hero opens with the bouquet of the day', async ({ page }) => {
+  const problems = await open(page);
+  const names = await lineup(page);
+  await showing(page, names[0]);
+  // Whichever one opens, the three favorites come first.
+  expect(names.slice(0, favorites).sort()).toEqual(['Lily Bouquet', 'Long-Stem Roses', 'Tulip Bouquet']);
+  // The page arrives with it, so no other bouquet flashes first.
+  const html = await (await page.request.get('/')).text();
+  expect(html).toContain(`data-first="${pickFor(shopDay())}"`);
+  expect(problems).toEqual([]);
+});
+
 test('the hero shows another bouquet and opens it in the designer', async ({ page }) => {
   const problems = await open(page);
-  await expect(page.getByRole('img', { name: /^Garden Blush/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Red Roses' }).click();
-  await expect(page.getByRole('button', { name: 'Red Roses' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.hero-bouquet.active')).toHaveAttribute('alt', /^Red Roses/);
+  const pick = page.getByRole('button', { name: 'Flower Basket' });
+  await pick.click();
+  await expect(pick).toHaveAttribute('aria-pressed', 'true');
+  await showing(page, 'Flower Basket');
   await expect(page.locator('.hero-bouquet.active')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.hero-names p.active')).toContainText('From $');
   expect(problems).toEqual([]);
   await page.getByRole('link', { name: 'Make it yours' }).click();
-  await expect(page).toHaveURL(/\/design\?d=1\.grand\..*rose_red/);
+  await expect(page).toHaveURL(/\/design\?d=\d\.basket\./);
+});
+
+test('the hero moves on by itself, and waits longer on a bouquet someone chooses', async ({ page }) => {
+  await open(page);
+  const names = await lineup(page);
+  await showing(page, names[1], 12_000);
+  await expect(page.locator('.hero-bouquet.active')).toHaveCSS('opacity', '1');
+  await page.getByRole('button', { name: names[4] }).click();
+  await showing(page, names[4]);
+  // Longer than the usual turn, and still here.
+  await page.waitForTimeout(6000);
+  await showing(page, names[4]);
+  await showing(page, names[5]);
+});
+
+test('the hero stays still for people who ask for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await page.waitForTimeout(6000);
+  await showing(page, (await lineup(page))[0]);
 });
 
 test('a bouquet card fills in the form', async ({ page }) => {
@@ -161,7 +203,7 @@ test('links on the page scroll there without changing the address', async ({ pag
   const link = isMobile ? page.locator('#hero-actions').getByRole('link', { name: 'Request Flowers' }) : page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Questions' });
   const target = page.locator(isMobile ? '#request' : '#questions');
   await link.click();
-  await expect.poll(() => target.evaluate(section => Math.abs(section.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)))).toBeLessThan(3);
+  await expect.poll(() => target.evaluate(section => Math.abs(section.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - parseFloat(getComputedStyle(section).scrollMarginTop)))).toBeLessThan(3);
   await expect(target).toBeFocused();
   expect(new URL(page.url()).hash).toBe('');
   // A link from another page still lands in the right place.
@@ -180,6 +222,27 @@ test('ribbons draw themselves as they come into view', async ({ page }) => {
   await expect.poll(undrawn).toBe(0);
 });
 
+test('parts fade in as they come into view, and nothing stays hidden', async ({ page }) => {
+  await open(page);
+  const card = page.locator('.bouquet').last();
+  await expect(card).toHaveCSS('opacity', '0');
+  await card.evaluate(element => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await expect(card).toHaveCSS('opacity', '1');
+  for (const part of await page.locator('[data-reveal], [data-draw]').all()) {
+    await part.evaluate(element => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await expect(part).not.toHaveClass(/waiting/);
+  }
+  await expect(page.locator('.waiting')).toHaveCount(0);
+});
+
+test('shows everything at once, without petals, to people who ask for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await expect(page.locator('.waiting')).toHaveCount(0);
+  await expect(page.locator('.petals').first()).toBeHidden();
+  await expect(page.locator('.bouquet').last()).toHaveCSS('opacity', '1');
+});
+
 test('shows a real 404 page', async ({ page }) => {
   expect((await page.goto('/nothing-here'))?.status()).toBe(404);
   await page.getByRole('link', { name: 'Back to the Flowers' }).click();
@@ -190,7 +253,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('still shows the prices, answers and email address', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('From $195')).toBeVisible();
+    await expect(page.locator('.bouquet-price', { hasText: 'From $195' })).toBeVisible();
     await page.getByText('How do I pay?').click();
     await expect(page.getByText('Not on this site.')).toBeVisible();
     await expect(page.locator('noscript p')).toContainText('This form needs JavaScript.');

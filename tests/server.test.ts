@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { leadEmail } from '../src/server/email';
 import type { Env } from '../src/server/env';
+import heroes from '../src/content/heroes.json';
+import { favorites, pickFor, shopDay, startPath, turnsFrom } from '../src/shared/daily';
 import { inquiry } from './fixtures';
 
 vi.mock('../src/content/site.json', async original => ({
@@ -115,6 +117,43 @@ it('accepts preview requests on this computer without sending anything', async (
   expect(await response.json()).toEqual({ accepted: true, preview: true });
   expect(calls).toEqual([]);
   expect((await post(staging, inquiry(), { host: 'https://staging.example' })).status).toBe(503);
+});
+
+it('opens the home page with the bouquet of the day', async () => {
+  const asked: string[] = [];
+  let status = 200;
+  const env = { ...production, ASSETS: { fetch: async (request: Request) => {
+    const { pathname } = new URL(request.url);
+    asked.push(pathname);
+    return new Response('page', { status: pathname === '/' ? 200 : status });
+  } } } as unknown as Env;
+  await app.request('https://flowers.example/', {}, env);
+  expect(asked).toEqual([startPath(pickFor(shopDay()))]);
+  status = 404;
+  expect((await app.request('https://flowers.example/', {}, env)).status).toBe(200);
+  expect(asked.at(-1)).toBe('/');
+  expect((await app.request('https://flowers.example/start/basket', {}, env)).headers.get('Location')).toBe('/');
+});
+
+it('opens with roses, tulips or lilies, then shows the other two before anything else', () => {
+  expect(heroes.slice(0, favorites).map(item => item.id)).toEqual(['long-stem-roses', 'tulips', 'lilies']);
+  for (let day = 20_000; day < 20_100; day++) {
+    const first = pickFor(day);
+    expect(first).toBeLessThan(favorites);
+    expect(pickFor(day + 1)).not.toBe(first);
+    const turns = turnsFrom(first);
+    expect(turns[0]).toBe(first);
+    expect(turns.slice(0, favorites).sort()).toEqual([0, 1, 2]);
+    expect(new Set(turns).size).toBe(heroes.length);
+  }
+});
+
+it('shows every opening bouquet in turn, never the same one two days running', () => {
+  for (let day = 20_000; day < 21_000; day++) expect(pickFor(day, 10)).not.toBe(pickFor(day + 1, 10));
+  expect(new Set(Array.from({ length: 10 }, (_, day) => pickFor(20_000 + day, 10))).size).toBe(10);
+  // Midnight in Maryland, in winter and in summer.
+  expect(shopDay(new Date('2027-01-02T04:59:00Z'))).toBe(shopDay(new Date('2027-01-01T12:00:00Z')));
+  expect(shopDay(new Date('2027-07-02T04:01:00Z'))).toBe(shopDay(new Date('2027-07-01T12:00:00Z')) + 1);
 });
 
 it('redirects www to the main address and serves the site', async () => {

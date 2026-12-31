@@ -3,8 +3,8 @@
  * The designer, the emails and the tests all read this file, so a choice only has to change here.
  */
 
-export type TypeId = 'wrapped' | 'grand' | 'box' | 'round' | 'garden' | 'cascade' | 'arm' | 'posy' | 'boutonniere' | 'corsage';
-export type Base = 'paper' | 'box' | 'handle' | 'pin' | 'wrist';
+export type TypeId = 'wrapped' | 'grand' | 'single' | 'box' | 'basket' | 'vase' | 'round' | 'garden' | 'cascade' | 'arm' | 'posy' | 'boutonniere' | 'corsage';
+export type Base = 'paper' | 'box' | 'basket' | 'vase' | 'handle' | 'pin' | 'wrist';
 export type BouquetType = {
   id: TypeId; name: string; group: 'gift' | 'wedding'; line: string; base: Base;
   /** `fill` is how many average roses it takes to fill this size. Bigger flowers need fewer stems. */
@@ -13,7 +13,7 @@ export type BouquetType = {
 };
 
 const s = (name: string, fill: number) => ({ name, fill });
-const gifts = ['teddy', 'balloon', 'candle'] as const;
+const gifts = ['teddy', 'balloon', 'candle', 'strawberries', 'spare-vase'] as const;
 const giftExtras = ['card', 'crown', 'butterflies', 'pearls', 'gems', 'glitter', 'topper', 'lights', 'trim', 'chocolates', 'foils', ...gifts] as const;
 const bridalExtras = ['pearls', 'gems', 'trim'] as const;
 export const types: readonly BouquetType[] = [
@@ -21,8 +21,14 @@ export const types: readonly BouquetType[] = [
     sizes: [s('Small', 6), s('Medium', 12), s('Large', 24), s('Extra large', 36)], size: 1, max: 60, patterns: ['mixed', 'grouped', 'rings', 'fade'], extras: giftExtras },
   { id: 'grand', name: 'Grand Dome', group: 'gift', base: 'paper', line: 'A big, tight dome in pleated paper, often called a ramo buchón.',
     sizes: [s('25', 25), s('50', 50), s('75', 75), s('100', 100), s('150', 150), s('200', 200)], size: 1, max: 240, patterns: ['mixed', 'heart', 'rings', 'grouped', 'fade'], extras: giftExtras },
-  { id: 'box', name: 'Flower Box', group: 'gift', base: 'box', line: 'Set close together in a round, square, or heart-shaped box.',
+  { id: 'single', name: 'Single Stem', group: 'gift', base: 'paper', line: 'One perfect flower, or just a few, in a slim wrap.',
+    sizes: [s('One', 1), s('Three', 3), s('Five', 5)], size: 0, max: 7, patterns: ['mixed'], extras: ['card', 'glitter', ...gifts] },
+  { id: 'box', name: 'Flower Box', group: 'gift', base: 'box', line: 'Set close together in a box, a wooden trough, or a flower bag.',
     sizes: [s('Small', 12), s('Medium', 20), s('Large', 36)], size: 1, max: 60, patterns: ['mixed', 'heart', 'rings', 'grouped', 'fade'], extras: giftExtras },
+  { id: 'basket', name: 'Flower Basket', group: 'gift', base: 'basket', line: 'Spilling over the rim of a woven basket, with or without a handle.',
+    sizes: [s('Small', 12), s('Medium', 24), s('Large', 45), s('Extra large', 75)], size: 1, max: 110, patterns: ['mixed', 'rings', 'grouped', 'fade'], extras: giftExtras },
+  { id: 'vase', name: 'Vase Arrangement', group: 'gift', base: 'vase', line: 'Arranged in water, ready to set on the table.',
+    sizes: [s('Small', 10), s('Medium', 18), s('Large', 30), s('Extra large', 45)], size: 1, max: 70, patterns: ['mixed', 'rings', 'grouped', 'fade'], extras: giftExtras.filter(id => id !== 'spare-vase') },
   { id: 'round', name: 'Round Bridal', group: 'wedding', base: 'handle', line: 'The classic: a smooth, even dome to carry in two hands.',
     sizes: [s('Small', 18), s('Classic', 26), s('Full', 36)], size: 1, max: 60, patterns: ['mixed', 'rings', 'grouped', 'fade'], extras: bridalExtras },
   { id: 'garden', name: 'Garden Bridal', group: 'wedding', base: 'handle', line: 'Looser and wider, with greenery reaching past the flowers.',
@@ -99,17 +105,30 @@ export const amounts = named(['1', 'A little'], ['2', 'Plenty']);
 /** Filler can also ring the whole bouquet. */
 export const fillerAmounts = [...amounts, { id: '3', name: 'Around the edge' }] as const;
 export const patterns = named(['mixed', 'Mixed'], ['grouped', 'In groups'], ['rings', 'In rings'], ['fade', 'Color fade'], ['heart', 'Heart']);
-export const papers = named(['matte', 'Matte paper'], ['gilded', 'Gold-edged paper'], ['edged', 'Ribbon-edged paper'], ['kraft', 'Kraft paper'], ['tissue', 'Tissue'], ['film', 'Clear film'], ['mesh', 'Mesh'], ['vase', 'Glass vase'], ['none', 'No paper']);
-export const ribbons = named(['satin', 'Satin'], ['velvet', 'Velvet'], ['organza', 'Sheer organza'], ['grosgrain', 'Grosgrain'], ['twine', 'Twine']);
-export const ties = named(['bow', 'Bow'], ['tails', 'Long tails'], ['knot', 'Simple wrap']);
+export const papers = named(['matte', 'Matte paper'], ['gilded', 'Gold-edged paper'], ['edged', 'Ribbon-edged paper'], ['kraft', 'Kraft paper'], ['tissue', 'Tissue'], ['film', 'Clear film'], ['mesh', 'Mesh'], ['tweed', 'Woven tweed'], ['two-tone', 'Two-tone paper'], ['frosted', 'Frosted paper'], ['pearl', 'Pearl paper'], ['dots', 'Polka dot'], ['newsprint', 'Newspaper print'], ['burlap', 'Burlap'], ['lace', 'Lace'], ['vase', 'Glass vase'], ['none', 'No paper']);
+export const ribbons = named(['satin', 'Satin'], ['velvet', 'Velvet'], ['organza', 'Sheer organza'], ['grosgrain', 'Grosgrain'], ['twine', 'Twine'], ['chiffon', 'Frayed chiffon'], ['lace', 'Lace'], ['burlap', 'Burlap'], ['raffia', 'Raffia']);
+export const ties = named(['bow', 'Bow'], ['double', 'Double bow'], ['tails', 'Long tails'], ['knot', 'Simple wrap']);
 export const extras = named(['card', 'Message card'], ['crown', 'Crown'], ['butterflies', 'Butterflies'], ['pearls', 'Pearl pins'], ['gems', 'Rhinestone pins'], ['glitter', 'Glitter'], ['topper', 'Word topper'], ['lights', 'Fairy lights'],
-  ['trim', 'Rhinestone band'], ['chocolates', 'Box of chocolates'], ['foils', 'Gold-foil chocolates'], ['teddy', 'Teddy bear'], ['balloon', 'Balloon'], ['candle', 'Scented candle']);
+  ['trim', 'Rhinestone band'], ['chocolates', 'Box of chocolates'], ['foils', 'Gold-foil chocolates'], ['teddy', 'Teddy bear'], ['balloon', 'Balloon'], ['candle', 'Scented candle'], ['strawberries', 'Chocolate-covered strawberries'], ['spare-vase', 'Glass vase to keep']);
 /** Gifts that come alongside. They are written down with the design, but not drawn. */
 export const alongside: readonly ExtraId[] = gifts;
 export const ribbonSizes = named(['slim', 'Slim'], ['classic', 'Classic'], ['wide', 'Wide'], ['grand', 'Extra wide']);
-export const boxShapes = named(['round', 'Round'], ['square', 'Square'], ['heart', 'Heart']);
+export const boxShapes = named(['round', 'Round'], ['square', 'Square'], ['heart', 'Heart'], ['long', 'Long and low'], ['bag', 'Flower bag']);
+export const boxFinishes = named(['smooth', 'Smooth'], ['velvet', 'Velvet'], ['wood', 'Natural wood']);
+/** How the paper is folded: corners like petals, one smooth line, tall sheets behind, one point at the foot, sharp pleats, or soft waves. */
+export const wrapShapes = named(['pointed', 'Pointed'], ['smooth', 'Round'], ['fan', 'Layered fan'], ['cone', 'Cone'], ['pleated', 'Pleated'], ['ruffled', 'Ruffled']);
+/** A soft ring between the flowers and the paper. */
+export const frills = named(['none', 'None'], ['tissue', 'Tissue frill'], ['tulle', 'Tulle ruffle']);
+export const vaseShapes = named(['cylinder', 'Cylinder'], ['flared', 'Flared'], ['cube', 'Cube'], ['jar', 'Mason jar'], ['bowl', 'Footed bowl']);
+export const vaseFinishes = named(['clear', 'Clear glass'], ['white', 'White ceramic'], ['black', 'Black ceramic'], ['gold', 'Gold']);
+export const basketShapes = named(['round', 'Round'], ['oval', 'Oval'], ['rectangle', 'Rectangle'], ['tall', 'Tall and round']);
+export const weaves = named(['willow', 'Willow'], ['braided', 'Braided seagrass'], ['splint', 'Split wood']);
+export const handles = named(['tall', 'Tall handle'], ['side', 'Side handles'], ['none', 'No handle']);
+/** Where a basket's ribbon goes. Only a tall handle can carry it. */
+export const bowSpots = named(['front', 'Around the basket'], ['handle', 'On the handle']);
+export const linings = named(['none', 'No tissue'], ['tissue', 'Tissue around the rim']);
 export const glitters = named(['all', 'Every flower'], ['half', 'Half of them'], ['some', 'A few']);
-export const toppers = named(['birthday', 'Happy Birthday'], ['love', 'I Love You'], ['anniversary', 'Happy Anniversary'], ['congrats', 'Congratulations'], ['marry', 'Marry Me']);
+export const toppers = named(['birthday', 'Happy Birthday'], ['love', 'I Love You'], ['anniversary', 'Happy Anniversary'], ['congrats', 'Congratulations'], ['marry', 'Marry Me'], ['valentine', 'Be My Valentine'], ['mother', 'Happy Mother’s Day'], ['grad', 'Congrats Grad'], ['thanks', 'Thank You'], ['getwell', 'Get Well Soon'], ['baby', 'Welcome Baby']);
 export const mostButterflies = 12;
 export const metals = named(['gold', 'Gold'], ['silver', 'Silver']);
 /** Extras that come in gold or silver. */
@@ -127,6 +146,16 @@ export type MetalId = typeof metals[number]['id'];
 export type FillerAmount = typeof fillerAmounts[number]['id'];
 export type RibbonSizeId = typeof ribbonSizes[number]['id'];
 export type BoxShapeId = typeof boxShapes[number]['id'];
+export type BoxFinishId = typeof boxFinishes[number]['id'];
+export type WrapShapeId = typeof wrapShapes[number]['id'];
+export type FrillId = typeof frills[number]['id'];
+export type VaseShapeId = typeof vaseShapes[number]['id'];
+export type VaseFinishId = typeof vaseFinishes[number]['id'];
+export type BasketShapeId = typeof basketShapes[number]['id'];
+export type WeaveId = typeof weaves[number]['id'];
+export type HandleId = typeof handles[number]['id'];
+export type BowSpotId = typeof bowSpots[number]['id'];
+export type LiningId = typeof linings[number]['id'];
 export type GlitterId = typeof glitters[number]['id'];
 export type TopperId = typeof toppers[number]['id'];
 
@@ -152,19 +181,40 @@ export const materials = {
 } as const;
 export type MaterialId = keyof typeof materials;
 
+/** Basket colors, the stains and paints they are usually sold in: the strands, and what shows in their grain. */
+export const basketColors = {
+  natural: { name: 'Natural', tones: ['#cda472', '#9a713f'] },
+  honey: { name: 'Honey', tones: ['#b97a3c', '#7d4a1d'] },
+  brown: { name: 'Brown', tones: ['#7d4e2d', '#4a2a15'] },
+  dark: { name: 'Dark brown', tones: ['#47291a', '#26140b'] },
+  whitewash: { name: 'Whitewash', tones: ['#e9e2d6', '#b08f6a'] },
+  white: { name: 'White', tones: ['#f8f6f2', '#dcd6cc'] },
+  gray: { name: 'Gray', tones: ['#a19c95', '#6d675f'] },
+  black: { name: 'Black', tones: ['#2a2628', '#141113'] },
+  pink: { name: 'Soft pink', tones: ['#f0c3c6', '#cf9498'] },
+  lavender: { name: 'Lavender', tones: ['#c7b5dc', '#9a86b5'] },
+  blue: { name: 'Powder blue', tones: ['#b5cadd', '#869fb8'] },
+  sage: { name: 'Sage', tones: ['#a9b89f', '#7b8d74'] },
+} as const;
+export type BasketColorId = keyof typeof basketColors;
+
 export type Part = { flower: FlowerId; color: ColorId; stems: number };
 export type Design = {
   type: TypeId; size: number; parts: Part[]; pattern: PatternId;
   filler: FillerId; fillerAmount: FillerAmount; green: GreenId; greenAmount: Amount;
   paper: PaperId; paperColor: MaterialId; liner: MaterialId;
-  ribbon: RibbonId; ribbonColor: MaterialId; tie: TieId; ribbonSize: RibbonSizeId; boxShape: BoxShapeId;
+  ribbon: RibbonId; ribbonColor: MaterialId; tie: TieId; ribbonSize: RibbonSizeId; boxShape: BoxShapeId; wrapShape: WrapShapeId;
+  basketShape: BasketShapeId; weave: WeaveId; handle: HandleId; basketColor: BasketColorId; bowSpot: BowSpotId; lining: LiningId;
+  frill: FrillId; vaseShape: VaseShapeId; vaseFinish: VaseFinishId; boxFinish: BoxFinishId;
   extras: ExtraId[]; metal: MetalId; /** How many butterflies, how much glitter, and what the topper says. */ butterflies: number; glitter: GlitterId; topper: TopperId;
   /** The customer’s own words: letters in baby’s breath, printed on a ribbon, and on the card. */
   letters: string; banner: string; note: string;
   seed: number;
 };
 /** Everything a design without personal touches leaves empty. */
-export const plain = { extras: [], metal: 'gold', letters: '', banner: '', note: '', ribbonSize: 'classic', boxShape: 'round', butterflies: 3, glitter: 'all', topper: 'birthday' } satisfies Partial<Design>;
+export const plain = { extras: [], metal: 'gold', letters: '', banner: '', note: '', ribbonSize: 'classic', boxShape: 'round', butterflies: 3, glitter: 'all', topper: 'birthday',
+  wrapShape: 'pointed', basketShape: 'round', weave: 'willow', handle: 'tall', basketColor: 'natural', bowSpot: 'front', lining: 'none',
+  frill: 'none', vaseShape: 'cylinder', vaseFinish: 'clear', boxFinish: 'smooth' } satisfies Partial<Design>;
 export const maxParts = 4;
 export const partNames = ['Main', 'Second', 'Third', 'Fourth'] as const;
 
@@ -177,13 +227,27 @@ const nameOf = (list: readonly { id: string; name: string }[], id: string) => fi
 /** The words a design can carry, and how long each may be. */
 export const writing = { letters: 6, banner: 25, note: 200 } as const;
 export type WritingId = keyof typeof writing;
-/** Letters need a wide enough bed of flowers. A heart is too narrow for more than one. */
+/** Paper that comes in one color only. */
+export const naturalPapers: readonly PaperId[] = ['kraft', 'film', 'newsprint', 'burlap'];
+/** Ties that come in one color only. The first two are cord, so they have no width either. */
+export const naturalRibbons: readonly RibbonId[] = ['twine', 'raffia', 'burlap'];
+export const cords: readonly RibbonId[] = naturalRibbons.slice(0, 2);
+/** Whether there is any paper to fold. */
+export const hasPaper = (design: Pick<Design, 'type' | 'paper'>) => typeOf(design).base === 'paper' && design.paper !== 'none' && design.paper !== 'vase';
+/** A cone comes to one point, so it only holds a few stems, and a slim wrap has no room for pleats. */
+export const wrapShapesFor = (design: Pick<Design, 'type' | 'size' | 'parts'>) => wrapShapes.filter(({ id }) =>
+  id === 'cone' ? design.type === 'single' || design.type === 'wrapped' && typeOf(design).sizes[design.size].fill <= 12 && total(design.parts) <= 15 : design.type !== 'single' || id === 'pointed' || id === 'smooth');
+/** Wood is cut straight, so it only makes boxes with corners. */
+export const boxFinishesFor = ({ boxShape }: Pick<Design, 'boxShape'>) => boxFinishes.filter(({ id }) => id !== 'wood' || boxShape === 'square' || boxShape === 'long');
+/** A mason jar is always glass. */
+export const vaseFinishesFor = ({ vaseShape }: Pick<Design, 'vaseShape'>) => vaseFinishes.filter(({ id }) => id === 'clear' || vaseShape !== 'jar');
+/** Letters need a wide enough bed of flowers. A heart is too narrow for more than one, and a bag has its handles in the way. */
 export function lettersFit(design: Pick<Design, 'type' | 'size' | 'boxShape'>) {
-  const most = ({ grand: [1, 2, 3, 4, 5, 6], box: [1, 2, 3] } as Partial<Record<TypeId, number[]>>)[design.type]?.[design.size] ?? 0;
-  return design.type === 'box' && design.boxShape === 'heart' ? Math.min(1, most) : most;
+  const most = ({ grand: [1, 2, 3, 4, 5, 6], box: [1, 2, 3], basket: [0, 1, 2, 3] } as Partial<Record<TypeId, number[]>>)[design.type]?.[design.size] ?? 0;
+  return design.type !== 'box' ? most : design.boxShape === 'bag' ? 0 : design.boxShape === 'heart' ? Math.min(1, most) : most;
 }
 /** A printed ribbon crosses the flowers, so it needs a full bed of them. */
-export const bannerFits = (design: Pick<Design, 'type' | 'size'>) => typeOf(design).base === 'box' || typeOf(design).base === 'paper' && typeOf(design).sizes[design.size].fill >= 12;
+export const bannerFits = (design: Pick<Design, 'type' | 'size'>) => ['box', 'basket'].includes(typeOf(design).base) || typeOf(design).base === 'paper' && typeOf(design).sizes[design.size].fill >= 12;
 /** Keeps only what can be printed: letters of any alphabet, numbers and everyday punctuation, on one line. */
 export function cleanWriting(id: WritingId, value: string, limit: number = writing[id]) {
   const text = value.normalize('NFC');
@@ -199,8 +263,11 @@ export function balance(design: Design): Design {
   const type = typeOf(design);
   const size = Math.min(design.size, type.sizes.length - 1);
   const fill = type.sizes[size].fill;
-  const parts = design.parts.map((part, index) => ({
-    ...part, stems: Math.max(1, Math.round(fill * shares[design.parts.length - 1][index] / flowerOf(part).fill)),
+  // One to five stems are counted one by one, whatever their size.
+  const single = type.id === 'single';
+  const kept = single ? design.parts.slice(0, fill) : design.parts;
+  const parts = kept.map((part, index) => ({
+    ...part, stems: Math.max(1, Math.round(fill * shares[kept.length - 1][index] / (single ? 1 : flowerOf(part).fill))),
   }));
   // Small pieces are counted in blooms, so they never end up with more than their size says.
   const most = type.base === 'pin' ? Math.max(fill, parts.length) : type.max;
@@ -216,6 +283,13 @@ export function settle(design: Design): Design {
   if (!bannerFits(next)) next.banner = '';
   if (!next.extras.includes('card')) next.note = '';
   if (type.base !== 'box') next.boxShape = 'round';
+  if (type.base !== 'box' || !boxFinishesFor(next).some(({ id }) => id === next.boxFinish)) next.boxFinish = plain.boxFinish;
+  if (type.base !== 'paper' || !wrapShapesFor(next).some(({ id }) => id === next.wrapShape)) next.wrapShape = plain.wrapShape;
+  if (!hasPaper(next) || type.id === 'single') next.frill = plain.frill;
+  if (type.base !== 'vase') next.vaseShape = plain.vaseShape;
+  if (type.base !== 'vase' || !vaseFinishesFor(next).some(({ id }) => id === next.vaseFinish)) next.vaseFinish = plain.vaseFinish;
+  if (type.base !== 'basket') { const { basketShape, weave, handle, basketColor, bowSpot, lining } = plain; Object.assign(next, { basketShape, weave, handle, basketColor, bowSpot, lining }); }
+  if (next.handle !== 'tall') next.bowSpot = 'front';
   if (type.base === 'pin' || type.base === 'wrist') { if (next.fillerAmount === '3') next.fillerAmount = '1'; next.ribbonSize = 'classic'; }
   if (!availablePatterns(next).includes(next.pattern)) next.pattern = 'mixed';
   return next;
@@ -232,7 +306,7 @@ export const availablePatterns = (design: Design) => design.parts.length < 2 ? [
 export function widthOf(design: Design) {
   const area = design.parts.reduce((sum, part) => sum + part.stems * (flowerOf(part).width / 2) ** 2, 0);
   // A dome curves away, so it is narrower than the same flowers laid flat.
-  const spread = { wrapped: .92, grand: .86, round: .86, posy: .86, garden: 1.05, cascade: .84, arm: .9 }[design.type as string] ?? 1;
+  const spread = ({ wrapped: .92, grand: .86, round: .86, posy: .86, garden: 1.05, cascade: .84, arm: .9, basket: .92, single: .92, vase: .95 }[design.type as string] ?? 1) * ({ long: 1.5, bag: 1.1 }[design.boxShape as string] ?? 1);
   return Math.max(2, Math.round(2 * Math.sqrt(area / 1.15) * spread + (design.green === 'none' ? 0 : .6)));
 }
 
@@ -255,13 +329,16 @@ export function recipe(design: Design, words = true) {
   if (design.filler !== 'none') lines.push({ label: 'Filler', value: `${nameOf(fillers, design.filler)}, ${amount(design.fillerAmount)}` });
   if (design.green !== 'none') lines.push({ label: 'Greenery', value: `${nameOf(greens, design.green)}, ${amount(design.greenAmount)}` });
   if (type.base === 'paper') {
-    const natural = design.paper === 'kraft' || design.paper === 'film';
+    const natural = naturalPapers.includes(design.paper);
+    const fold = { pointed: '', smooth: ', smooth round edge', fan: ', folded as a layered fan', cone: ', rolled into a cone', pleated: ', pleated all around', ruffled: ', ruffled edge' }[design.wrapShape];
     lines.push({ label: 'Wrap', value: design.paper === 'none' ? 'No paper' : design.paper === 'vase' ? 'Arranged in a glass vase'
-      : `${design.paper === 'edged' ? `Paper edged in ${materials[design.ribbonColor].name.toLowerCase()},` : nameOf(papers, design.paper)}${natural ? '' : ` in ${materials[design.paperColor].name.toLowerCase()}`}, ${materials[design.liner].name.toLowerCase()} liner` });
+      : `${design.paper === 'edged' ? `Paper edged in ${materials[design.ribbonColor].name.toLowerCase()},` : nameOf(papers, design.paper)}${natural ? '' : ` in ${materials[design.paperColor].name.toLowerCase()}`}, ${materials[design.liner].name.toLowerCase()} liner${fold}${design.frill === 'none' ? '' : `, ${nameOf(frills, design.frill).toLowerCase()} inside`}` });
   }
-  if (type.base === 'box') lines.push({ label: 'Box', value: `${nameOf(boxShapes, design.boxShape)}, ${materials[design.paperColor].name.toLowerCase()}` });
-  const width = design.ribbon === 'twine' || type.base === 'pin' || type.base === 'wrist' ? '' : `${nameOf(ribbonSizes, design.ribbonSize).toLowerCase()} `;
-  lines.push({ label: 'Ribbon', value: `${design.ribbon === 'twine' ? 'Natural twine' : `${materials[design.ribbonColor].name} ${width}${nameOf(ribbons, design.ribbon).toLowerCase()}`}, ${nameOf(ties, design.tie).toLowerCase()}` });
+  if (type.base === 'box') lines.push({ label: 'Box', value: `${nameOf(boxShapes, design.boxShape)}, ${design.boxFinish === 'wood' ? 'natural wood' : `${materials[design.paperColor].name.toLowerCase()}${design.boxFinish === 'velvet' ? ' velvet' : ''}`}` });
+  if (type.base === 'vase') lines.push({ label: 'Vase', value: `${nameOf(vaseShapes, design.vaseShape)}, ${nameOf(vaseFinishes, design.vaseFinish).toLowerCase()}` });
+  if (type.base === 'basket') lines.push({ label: 'Basket', value: `${nameOf(basketShapes, design.basketShape)}, ${basketColors[design.basketColor].name.toLowerCase()} ${nameOf(weaves, design.weave).toLowerCase()}, ${nameOf(handles, design.handle).toLowerCase()}${design.lining === 'none' ? '' : `, ${materials[design.liner].name.toLowerCase()} tissue`}` });
+  const width = cords.includes(design.ribbon) || type.base === 'pin' || type.base === 'wrist' ? '' : `${nameOf(ribbonSizes, design.ribbonSize).toLowerCase()} `;
+  lines.push({ label: 'Ribbon', value: `${naturalRibbons.includes(design.ribbon) ? 'Natural' : materials[design.ribbonColor].name} ${width}${nameOf(ribbons, design.ribbon).toLowerCase()}, ${nameOf(ties, design.tie).toLowerCase()}${design.bowSpot === 'handle' ? ', on the handle' : ''}` });
   if (design.letters) lines.push({ label: 'Letters', value: words ? `${quote(design.letters)} in baby’s breath` : 'In baby’s breath, as you typed them' });
   if (design.banner) lines.push({ label: 'Printed ribbon', value: quote(design.banner) });
   const named = (id: ExtraId) => {
@@ -284,6 +361,8 @@ export function recipe(design: Design, words = true) {
  * The code: 1.type.size.flower_color_stems~….pattern.filler_n.green_n.paper_color_liner.ribbon_color_tie.extras.seed
  * With silver or writing it starts with 2 and adds .metal.letters.banner.note, each word packed so any alphabet fits in an address.
  * With another ribbon size, box shape, number of butterflies, amount of glitter or topper it starts with 3 and adds one more field for those.
+ * With another fold of the paper, or any basket but the usual one, it starts with 4 and adds one more field again.
+ * With a frill, or any vase or box finish but the usual one, it starts with 5 and adds a last field.
  */
 const pack = (text: string) => text ? btoa(String.fromCharCode(...new TextEncoder().encode(text))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '') : '-';
 function unpack(id: WritingId, code: string) {
@@ -295,23 +374,27 @@ function unpack(id: WritingId, code: string) {
 }
 const personal = (design: Design) => design.metal !== plain.metal || !!(design.letters || design.banner || design.note);
 const finish = ({ ribbonSize, boxShape, butterflies, glitter, topper }: Pick<Design, 'ribbonSize' | 'boxShape' | 'butterflies' | 'glitter' | 'topper'>) => [ribbonSize, boxShape, butterflies, glitter, topper].join('_');
-const version = (design: Design) => finish(design) !== finish(plain) ? 3 : personal(design) ? 2 : 1;
+const holder = ({ wrapShape, basketShape, weave, handle, basketColor, bowSpot, lining }: Pick<Design, 'wrapShape' | 'basketShape' | 'weave' | 'handle' | 'basketColor' | 'bowSpot' | 'lining'>) => [wrapShape, basketShape, weave, handle, basketColor, bowSpot, lining].join('_');
+const style = ({ frill, vaseShape, vaseFinish, boxFinish }: Pick<Design, 'frill' | 'vaseShape' | 'vaseFinish' | 'boxFinish'>) => [frill, vaseShape, vaseFinish, boxFinish].join('_');
+const version = (design: Design) => style(design) !== style(plain) ? 5 : holder(design) !== holder(plain) ? 4 : finish(design) !== finish(plain) ? 3 : personal(design) ? 2 : 1;
 
 export const encode = (design: Design) => [
   version(design), design.type, design.size, design.parts.map(part => `${part.flower}_${part.color}_${part.stems}`).join('~'), design.pattern,
   `${design.filler}_${design.fillerAmount}`, `${design.green}_${design.greenAmount}`,
   `${design.paper}_${design.paperColor}_${design.liner}`, `${design.ribbon}_${design.ribbonColor}_${design.tie}`,
   design.extras.join('_') || 'none', design.seed,
-  ...version(design) > 1 ? [design.metal, pack(design.letters), pack(design.banner), pack(design.note)] : [], ...version(design) > 2 ? [finish(design)] : [],
+  ...version(design) > 1 ? [design.metal, pack(design.letters), pack(design.banner), pack(design.note)] : [], ...version(design) > 2 ? [finish(design)] : [], ...version(design) > 3 ? [holder(design)] : [], ...version(design) > 4 ? [style(design)] : [],
 ].join('.');
 
 /** Reads a code back. Anything that isn't a real, possible design returns undefined. */
 export function decode(code: unknown): Design | undefined {
   if (typeof code !== 'string' || code.length > 1200 || !/^[\w.~-]+$/.test(code)) return;
   const fields = code.split('.');
-  if (fields.length !== { 1: 11, 2: 15, 3: 16 }[fields[0]]) return;
+  if (fields.length !== { 1: 11, 2: 15, 3: 16, 4: 17, 5: 18 }[fields[0]]) return;
   const [, typeId, size, partList, pattern, filler, green, wrap, ribbon, extraList, seed, metal = plain.metal, ...words] = fields;
   const [ribbonSize, boxShape, butterflies, glitter, topper, ...e] = (words[3] ?? finish(plain)).split('_');
+  const [wrapShape, basketShape, weave, handle, basketColor, bowSpot, lining, ...f] = (words[4] ?? holder(plain)).split('_');
+  const [frill, vaseShape, vaseFinish, boxFinish, ...g] = (words[5] ?? style(plain)).split('_');
   const type = find(types, typeId);
   const whole = (value: string, max: number) => /^\d{1,3}$/.test(value) && String(+value) === value && +value <= max ? +value : -1;
   const parts = partList.split('~').map(item => {
@@ -326,19 +409,25 @@ export function decode(code: unknown): Design | undefined {
   const [paper, paperColor, liner, ...c] = wrap.split('_');
   const [ribbonId, ribbonColor, tie, ...d] = ribbon.split('_');
   const extraIds = extraList === 'none' ? [] : extraList.split('_');
-  if (a.length || b.length || c.length || d.length || e.length || !find(fillers, fillerId) || !find(fillerAmounts, fillerAmount) || !find(greens, greenId) || !find(amounts, greenAmount)
+  if (a.length || b.length || c.length || d.length || e.length || f.length || g.length || !find(fillers, fillerId) || !find(fillerAmounts, fillerAmount) || !find(greens, greenId) || !find(amounts, greenAmount)
     || !find(papers, paper) || !Object.hasOwn(materials, paperColor) || !Object.hasOwn(materials, liner ?? '')
     || !find(ribbonSizes, ribbonSize) || !find(boxShapes, boxShape) || whole(butterflies ?? '', mostButterflies) < 1 || !find(glitters, glitter) || !find(toppers, topper)
+    || !find(wrapShapes, wrapShape) || !find(basketShapes, basketShape) || !find(weaves, weave) || !find(handles, handle) || !Object.hasOwn(basketColors, basketColor ?? '') || !find(bowSpots, bowSpot) || !find(linings, lining)
+    || bowSpot === 'handle' && handle !== 'tall'
+    || !find(frills, frill) || !find(vaseShapes, vaseShape) || !find(vaseFinishes, vaseFinish) || !find(boxFinishes, boxFinish)
     || !find(ribbons, ribbonId) || !Object.hasOwn(materials, ribbonColor) || !find(ties, tie)
     || new Set(extraIds).size !== extraIds.length || extraIds.some(id => !type.extras.includes(id as ExtraId))) return;
   const [letters, banner, note] = words.length ? (['letters', 'banner', 'note'] as const).map((id, i) => unpack(id, words[i])) : ['', '', ''];
   if (!find(metals, metal) || letters === undefined || banner === undefined || note === undefined) return;
   const design = {
     type: type.id, size: +size, parts, pattern, filler: fillerId, fillerAmount, green: greenId, greenAmount,
-    paper, paperColor, liner, ribbon: ribbonId, ribbonColor, tie, ribbonSize, boxShape,
-    extras: extraIds, metal, butterflies: +butterflies, glitter, topper, letters, banner, note, seed: +seed,
+    paper, paperColor, liner, ribbon: ribbonId, ribbonColor, tie, ribbonSize, boxShape, wrapShape, basketShape, weave, handle, basketColor, bowSpot, lining,
+    frill, vaseShape, vaseFinish, boxFinish, extras: extraIds, metal, butterflies: +butterflies, glitter, topper, letters, banner, note, seed: +seed,
   } as Design;
   if ([...letters].length > lettersFit(design) || banner && !bannerFits(design) || note && !extraIds.includes('card')) return;
+  // Choices that came later are only read back where they are possible.
+  const settled = settle(design);
+  if (settled.frill !== frill || settled.vaseShape !== vaseShape || settled.vaseFinish !== vaseFinish || settled.boxFinish !== boxFinish || !['pointed', 'smooth'].includes(wrapShape) && settled.wrapShape !== wrapShape) return;
   return total(design.parts) <= type.max && availablePatterns(design).includes(design.pattern) ? design : undefined;
 }
 

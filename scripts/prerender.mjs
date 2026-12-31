@@ -1,9 +1,9 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 
 const preview = process.argv.includes('--preview');
 const build = new URL('../dist/', import.meta.url);
 const output = new URL('client/', build);
-const { renderPage } = await import(new URL('server/entry-server.js', build).href);
+const { renderPage, startPages } = await import(new URL('server/entry-server.js', build).href);
 const template = await readFile(new URL('index.html', output), 'utf8');
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
@@ -15,8 +15,9 @@ const analytics = token
   : '';
 
 const listed = [];
-for (const [path, file] of [['/', 'index.html'], ['/design', 'design.html'], ['/404', '404.html']]) {
-  const page = renderPage(path);
+await mkdir(new URL('start/', output), { recursive: true });
+for (const [path, file, firstHero] of [['/', 'index.html'], ['/design', 'design.html'], ['/404', '404.html'], ...startPages.map((start, index) => ['/', `${start.slice(1)}.html`, index])]) {
+  const page = renderPage(path, firstHero);
   const head = [
     `<meta name="description" content="${escape(page.description)}" />`,
     page.canonical && `<link rel="canonical" href="${escape(page.canonical)}" />`,
@@ -37,7 +38,7 @@ for (const [path, file] of [['/', 'index.html'], ['/design', 'design.html'], ['/
     .replace('<!--web-analytics-->', () => analytics)
     .replace('<!--app-html-->', () => page.html);
   await writeFile(new URL(file, output), html);
-  if (!page.noindex) listed.push(page.canonical);
+  if (!page.noindex && firstHero === undefined) listed.push(page.canonical);
 }
 
 await writeFile(new URL('robots.txt', output), listed.length

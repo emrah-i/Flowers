@@ -26,7 +26,7 @@ export const celebration = [
   { name: 'Henna night', turkish: 'Kına gecesi', line: 'Deep reds around the tray, the candles, and the bride’s seat.' },
   { name: 'The wedding', turkish: 'Düğün', line: 'Her bouquet and his boutonniere, with matching flowers for the two standing beside them.' },
   { name: 'Anniversaries', turkish: 'Yıl dönümü', line: 'Red roses in a heart-shaped box, or the colors you were married in.' },
-  { name: 'The baby’s celebration', turkish: 'Beşik Toyu', line: 'Flowers in soft colors for the party, about 40 days after the birth, when mom has recovered and everyone gathers to meet the baby.' },
+  { name: 'The baby’s celebration', turkish: 'Beşik Toyu', line: 'Flowers in soft colors, in a box or a basket, for the party, about 40 days after the birth, when mom has recovered and everyone gathers to meet the baby.' },
 ];
 
 export const steps = [
@@ -45,11 +45,11 @@ export const faqs = [
 export const pages = {
   '/': {
     title: `Hand-Tied Bouquets and Wedding Flowers in the DMV | ${site.businessName}`,
-    description: `Bouquets, rose boxes, engagement flowers, and wedding flowers made by hand for ${site.area}. From ${price(lowestPrice)}, with pickup or delivery.`,
+    description: `Bouquets, rose boxes, flower baskets, engagement flowers, and wedding flowers made by hand for ${site.area}. From ${price(lowestPrice)}, with pickup or delivery.`,
   },
   '/design': {
     title: `Design Your Own Bouquet | ${site.businessName}`,
-    description: 'Choose the flowers, greenery, paper, and ribbon, and watch your bouquet come together.',
+    description: 'Choose the flowers, greenery, ribbon, and paper, box, or basket, and watch your bouquet come together.',
   },
   '/404': { title: `Page Not Found | ${site.businessName}`, description: 'This page doesn’t exist.' },
 };
