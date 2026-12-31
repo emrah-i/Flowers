@@ -32,12 +32,12 @@
       "workers_dev": false,
       "preview_urls": false,
       "routes": [
-        { "pattern": "flowersbysalvi.com", "custom_domain": true },
-        { "pattern": "www.flowersbysalvi.com", "custom_domain": true }
+        { "pattern": "sefloral.com", "custom_domain": true },
+        { "pattern": "www.sefloral.com", "custom_domain": true }
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "SITE_URL": "https://flowersbysalvi.com",
+        "SITE_URL": "https://sefloral.com",
         "EMAIL_FROM": "",
         "LEAD_EMAIL": ""
       },

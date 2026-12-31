@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { site } from '../shared/content';
-import { validateInquiry } from '../shared/inquiry';
+import { photoLimit } from '../shared/photo';
+import { validateInquiry } from './inquiry';
 import type { Env } from './env';
 import { sendInquiryEmails } from './notifications';
 
@@ -33,7 +34,7 @@ app.use('*', async (context, next) => {
 app.get('/api/health', context => context.json({ ok: true }));
 
 app.post('/api/inquiries', bodyLimit({
-  maxSize: 16_384,
+  maxSize: photoLimit + 16_384,
   onError: context => context.json({ message: 'Your request is too large.' }, 413),
 }), async context => {
   const env = context.env;

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** Uses the graphics card, as a customer’s browser does. Without one, the bouquet designer draws many times slower. */
+const chromium = { launchOptions: { args: process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [] } };
+
 // Runs against the real Worker in staging mode, so routing, headers and validation are the ones that ship.
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -13,8 +16,8 @@ export default defineConfig({
     timeout: 60_000,
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], ...chromium } },
+    { name: 'phone', use: { ...devices['Pixel 7'], ...chromium } },
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
   ],
 });

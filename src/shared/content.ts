@@ -25,7 +25,8 @@ export const celebration = [
   { name: 'The engagement', turkish: 'Söz, şerbet, nişan', line: 'A bouquet to bring to her family, flowers for the sherbet table, and a ribbon for the rings.' },
   { name: 'Henna night', turkish: 'Kına gecesi', line: 'Deep reds around the tray, the candles, and the bride’s seat.' },
   { name: 'The wedding', turkish: 'Düğün', line: 'Her bouquet and his boutonniere, with matching flowers for the two standing beside them.' },
-  { name: 'The hall and the car', turkish: '', line: 'Flowers for the head table, guest tables, entrance, and car, with ribbon to match.' },
+  { name: 'Anniversaries', turkish: 'Yıl dönümü', line: 'Red roses in a heart-shaped box, or the colors you were married in.' },
+  { name: 'The baby’s celebration', turkish: 'Beşik Toyu', line: 'Flowers in soft colors for the party, about 40 days after the birth, when mom has recovered and everyone gathers to meet the baby.' },
 ];
 
 export const steps = [
@@ -37,7 +38,7 @@ export const steps = [
 export const faqs = [
   { question: 'How far ahead should I order?', answer: 'Two or three days is comfortable for a bouquet. For weddings and engagements, write to us as soon as you have a date, even if nothing else is settled.' },
   { question: 'Where do you deliver?', answer: 'Around the DMV: the Maryland suburbs, DC, and Northern Virginia. The delivery fee depends on the distance, and we’ll tell you what it is before you agree to anything.' },
-  { question: 'Will mine look exactly like the photo?', answer: 'It will have the same size, shape, and feel. Flowers change with the season, so we match the colors and swap in stems of equal value when we need to. We’ll ask you before any big change.' },
+  { question: 'Will mine look exactly like the picture?', answer: 'The pictures here are made on a computer, and yours will be real flowers. It will have the same size, shape, and feel. Flowers change with the season, so we match the colors and swap in stems of equal value when we need to. We’ll ask you before any big change.' },
   { question: 'How do I pay?', answer: 'Not on this site. The form only sends us your request. Once we’ve agreed on the design, price, and time, we’ll send you the payment details.' },
 ];
 
@@ -45,6 +46,10 @@ export const pages = {
   '/': {
     title: `Hand-Tied Bouquets and Wedding Flowers in the DMV | ${site.businessName}`,
     description: `Bouquets, rose boxes, engagement flowers, and wedding flowers made by hand for ${site.area}. From ${price(lowestPrice)}, with pickup or delivery.`,
+  },
+  '/design': {
+    title: `Design Your Own Bouquet | ${site.businessName}`,
+    description: 'Choose the flowers, greenery, paper, and ribbon, and watch your bouquet come together.',
   },
   '/404': { title: `Page Not Found | ${site.businessName}`, description: 'This page doesn’t exist.' },
 };

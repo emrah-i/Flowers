@@ -6,8 +6,8 @@ import { loadTurnstile } from './turnstile';
 type Values = Record<FieldName, string>;
 type Reply = { message?: string; fields?: FieldErrors; preview?: boolean; refreshToken?: boolean; newKey?: boolean };
 
-/** Validation, spam check, sending and focus handling for the request form. */
-export function createSubmission(validate: (values: Values) => FieldErrors) {
+/** Validation, spam check, sending and focus handling for the request form. `more` holds values that aren’t typed into the form. */
+export function createSubmission(validate: (values: Values) => FieldErrors, more: Record<string, () => string> = {}) {
   const [ready, setReady] = createSignal(false);
   const [errors, setErrors] = createSignal<FieldErrors>({});
   const [message, setMessage] = createSignal('');
@@ -71,15 +71,17 @@ export function createSubmission(validate: (values: Values) => FieldErrors) {
       return void setMessage('We’re finishing a quick spam check. Please press the button again in a moment.');
     }
     // The same details keep the same key, so a retry can never send twice.
-    const fingerprint = JSON.stringify(values);
+    const added = Object.fromEntries(Object.entries(more).map(([name, value]) => [name, value()]).filter(([, value]) => value));
+    const fingerprint = JSON.stringify([values, added]);
     if (latest?.fingerprint !== fingerprint) latest = { key: crypto.randomUUID(), fingerprint };
     setSending(true);
     try {
       const response = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, website, key: latest.key, token }),
-        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify({ ...values, ...added, website, key: latest.key, token }),
+        // A photo can take a while on a phone.
+        signal: AbortSignal.timeout(Object.keys(added).length ? 60_000 : 15_000),
       });
       const reply = await response.json() as Reply;
       if (response.ok) {

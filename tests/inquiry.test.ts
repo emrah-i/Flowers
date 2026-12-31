@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { inquiryEmails, replyLink } from '../src/server/notifications';
 import { site } from '../src/shared/content';
-import { validateInquiry, type Inquiry } from '../src/shared/inquiry';
+import { validateInquiry, type Inquiry } from '../src/server/inquiry';
 import { inquiry } from './fixtures';
 
 const env = { EMAIL_FROM: 'Flowers <hello@flowers.example>', LEAD_EMAIL: 'owner@flowers.example' };

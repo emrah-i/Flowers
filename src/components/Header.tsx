@@ -7,13 +7,14 @@ const links = [
   { href: '#bouquets', label: 'Bouquets' },
   { href: '#celebrations', label: 'Weddings' },
   { href: '#questions', label: 'Questions' },
+  { href: '/design', label: 'Design Your Own' },
 ];
 
 export function Header() {
   return <header class="site-header">
     <div class="shell flex h-full items-center justify-between gap-3 sm:gap-6">
       <a href="/" aria-label={`${site.businessName} home`}><Logo /></a>
-      <nav aria-label="Main" class="ml-auto hidden gap-8 min-[900px]:flex">
+      <nav aria-label="Main" class="ml-auto hidden gap-5 min-[900px]:flex lg:gap-8">
         <For each={links}>{link => <a class="text-link" href={link.href}>{link.label}</a>}</For>
       </nav>
       <div class="flex items-center gap-2">

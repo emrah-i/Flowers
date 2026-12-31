@@ -1,10 +1,10 @@
 {
-  "businessName": "Flowers by Salvi",
-  "logoPlaceholder": true,
+  "businessName": "SE Floral",
+  "logoPlaceholder": false,
   "legalName": "",
-  "url": "https://flowersbysalvi.com",
-  "email": "hello@flowersbysalvi.com",
-  "emailPlaceholder": true,
+  "url": "https://sefloral.com",
+  "email": "hello@sefloral.com",
+  "emailPlaceholder": false,
   "phone": "(301) 555-0142",
   "phonePlaceholder": true,
   "instagram": "",
@@ -12,6 +12,7 @@
   "replyTime": "one business day",
   "pricesConfirmed": false,
   "policiesConfirmed": false,
+  "designerConfirmed": false,
   "turnstileSiteKey": "",
   "reviews": []
 }

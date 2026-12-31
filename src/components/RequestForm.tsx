@@ -2,10 +2,11 @@ import { createSignal, For, onMount, Show } from 'solid-js';
 import { selectedItem, selectItem } from '../lib/selection';
 import { createSubmission } from '../lib/submission';
 import { bouquets, price, requestItems, site } from '../shared/content';
-import { noteLimit, validateFields } from '../shared/inquiry';
+import { customItem, noteLimit, validateFields } from '../shared/inquiry';
 import type { Method } from '../shared/validate';
 import { Choices, Field, FieldError, invalid } from './fields';
 import { Icon } from './Icon';
+import { PhotoField } from './PhotoField';
 
 const contactFields = {
   text: { label: 'Mobile number', type: 'tel', autocomplete: 'tel', placeholder: '(301) 555-0123' },
@@ -14,8 +15,11 @@ const contactFields = {
 } as const;
 const replies = { text: 'text you', whatsapp: 'message you on WhatsApp', email: 'email you' };
 
-export function RequestForm() {
-  const form = createSubmission(validateFields);
+/** Pass `design` to send a finished design instead of asking what they would like. */
+export function RequestForm(props: { design?: string }) {
+  const [photo, setPhoto] = createSignal('');
+  const [opening, setOpening] = createSignal(false);
+  const form = createSubmission(validateFields, { photo });
   const [receive, setReceive] = createSignal<'pickup' | 'delivery'>('pickup');
   const [method, setMethod] = createSignal<Method>('text');
   const [today, setToday] = createSignal<string>();
@@ -28,19 +32,21 @@ export function RequestForm() {
       <p>{form.sent()!.preview
         ? 'This is a preview, so nothing was sent.'
         : `Thank you, ${form.sent()!.values.name}. We’ll ${replies[form.sent()!.values.method as Method]} within ${site.replyTime} to confirm the design, price, and time.`}</p>
-      <button type="button" class="button button-quiet" onClick={form.reset}>Send Another Request</button>
+      <button type="button" class="button button-quiet" onClick={() => { setPhoto(''); form.reset(); }}>Send Another Request</button>
     </div>}>
       <form method="post" action="/api/inquiries" aria-label="Flower request" novalidate aria-busy={form.sending()}
         onSubmit={form.submit} onFocusIn={form.startVerification}
         onInput={event => form.clearError((event.target as HTMLInputElement).name)}>
-        <Field name="item" label="What would you like?" error={form.errors().item}>
+        <Show when={props.design === undefined} fallback={<>
+          <input type="hidden" name="item" value={customItem} /><input type="hidden" name="design" value={props.design} />
+        </>}><Field name="item" label="What would you like?" error={form.errors().item}>
           <select id="item" name="item" class="control" required {...invalid('item', form.errors().item)}
             onChange={event => selectItem(event.currentTarget.value)}>
             <option value="" selected={!selectedItem()}>Choose one</option>
             <For each={requestItems}>{item => <option value={item.id} selected={selectedItem() === item.id}>{item.name}</option>}</For>
           </select>
-          <Show when={from()}>{amount => <p class="field-hint">From {price(amount())}</p>}</Show>
-        </Field>
+          <Show when={from()} fallback={<p class="field-note">Rather choose each flower? <a class="inline-link" href="/design">Design your own</a></p>}>{amount => <p class="field-hint">From {price(amount())}</p>}</Show>
+        </Field></Show>
         <Field name="date" label="When do you need them?" error={form.errors().date}>
           <input id="date" name="date" type="date" class="control" required min={today()} {...invalid('date', form.errors().date)} />
         </Field>
@@ -67,13 +73,14 @@ export function RequestForm() {
           <input id="contact" name="contact" class="control" type={contactFields[method()].type} autocomplete={contactFields[method()].autocomplete}
             placeholder={contactFields[method()].placeholder} maxlength={254} required {...invalid('contact', form.errors().contact)} />
         </Field>
-        <Field name="note" label={<>Colors, budget, or a card message <span class="font-normal">(optional)</span></>} error={form.errors().note}>
+        <PhotoField value={photo()} onChange={setPhoto} onBusy={setOpening} />
+        <Field name="note" label={<>{props.design === undefined ? 'Colors, budget' : 'Budget'}, or a card message <span class="font-normal">(optional)</span></>} error={form.errors().note}>
           <textarea id="note" name="note" class="control" rows={3} maxlength={noteLimit} {...invalid('note', form.errors().note)} />
         </Field>
         <div class="honeypot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
         <div ref={form.widget} />
         <Show when={form.message()}><p class="form-message" role="alert">{form.message()}</p></Show>
-        <button type="submit" class="button button-primary w-full" disabled={!form.ready() || form.sending()}>
+        <button type="submit" class="button button-primary w-full" disabled={!form.ready() || form.sending() || opening()}>
           {form.sending() ? 'Sending…' : 'Send My Request'}
         </button>
         <p class="text-center text-sm">No payment now. We only use your details to reply to this request.</p>

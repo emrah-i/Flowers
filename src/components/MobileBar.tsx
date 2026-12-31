@@ -17,5 +17,6 @@ export function MobileBar(props: { label: string }) {
   });
   return <div class="mobile-bar" data-visible={visible() ? '' : undefined} inert={!visible()}>
     <a class="button button-primary" href="#request">{props.label}</a>
+    <a class="button button-quiet" href="/design">Design</a>
   </div>;
 }

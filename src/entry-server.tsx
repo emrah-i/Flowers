@@ -1,25 +1,26 @@
 import { generateHydrationScript, renderToString } from 'solid-js/web';
-import App, { heroSizes } from './App';
-import { photoSources } from './components/Photo';
+import App from './App';
+import { firstHero, heroSizes, heroSources } from './components/Hero';
 import { preview } from './lib/preview';
 import { bouquets, lowestPrice, pages, site } from './shared/content';
 
 export function renderPage(path: keyof typeof pages) {
   const home = path === '/';
-  const canonical = site.url && home ? new URL('/', site.url).href : '';
+  const canonical = site.url && path !== '/404' ? new URL(path, site.url).href : '';
   return {
     ...pages[path],
     html: renderToString(() => <App path={path} />),
     hydration: generateHydrationScript(),
     canonical,
-    noindex: preview || !home || !canonical,
-    image: canonical ? new URL('/images/ribbon-bouquet-960.webp', canonical).href : '',
-    preload: home ? [{ srcset: photoSources('ribbon-bouquet'), sizes: heroSizes, media: '' }] : [],
-    schema: canonical ? {
+    noindex: preview || !canonical,
+    image: canonical ? new URL('/images/share.jpg', canonical).href : '',
+    preload: home ? [{ srcset: heroSources(firstHero), sizes: heroSizes, media: '' }] : [],
+    schema: home && canonical ? {
       '@context': 'https://schema.org',
       '@type': 'Florist',
       name: site.businessName,
       url: canonical,
+      logo: new URL('/icon-512.png', canonical).href,
       email: site.email,
       telephone: site.phonePlaceholder ? undefined : site.phone || undefined,
       areaServed: site.area,

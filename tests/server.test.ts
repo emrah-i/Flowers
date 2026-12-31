@@ -42,6 +42,38 @@ it('verifies the visitor, then emails the owner and the customer once', async ()
   expect(JSON.parse(String(emails()[0].init.body)).map((email: { to: string[] }) => email.to[0])).toEqual(['owner@flowers.example', 'ayse@example.com']);
 });
 
+it('attaches an example photo to the owner’s email only', async () => {
+  const photo = `/9j/${'A'.repeat(400)}`;
+  const { emails } = services({ resend: () => Response.json({ id: 'a' }) });
+  expect((await post(production, inquiry({ photo }))).status).toBe(202);
+  // Resend can’t attach files to a batch, so each email goes by itself.
+  expect(emails().map(call => call.url)).toEqual(['https://api.resend.com/emails', 'https://api.resend.com/emails']);
+  const [lead, confirmation] = emails().map(call => JSON.parse(String(call.init.body)));
+  expect(lead).toMatchObject({ to: ['owner@flowers.example'], attachments: [{ filename: 'example.jpg', content: photo, content_type: 'image/jpeg' }] });
+  expect(confirmation.to).toEqual(['ayse@example.com']);
+  expect(JSON.stringify(confirmation)).not.toContain(photo);
+  expect(new Set(emails().map(call => (call.init.headers as Record<string, string>)['Idempotency-Key'])).size).toBe(2);
+});
+
+it('counts a request with a photo as sent once the owner has it', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  let count = 0;
+  services({ resend: () => count++ ? Response.json({ name: 'error' }, { status: 500 }) : Response.json({ id: 'a' }) });
+  expect((await post(production, inquiry({ photo: '/9j/AAAA' }))).status).toBe(202);
+  services({ resend: () => Response.json({ name: 'error' }, { status: 500 }) });
+  expect((await post(production, inquiry({ photo: '/9j/AAAA' }))).status).toBe(503);
+});
+
+it('accepts only a JPEG of a sensible size as a photo', async () => {
+  const { emails } = services();
+  for (const photo of ['iVBORw0KGgo=', '/9j/AAA', '/9j/<svg>', 'data:image/jpeg;base64,/9j/AAAA', `/9j/${'A'.repeat(900_000)}`]) {
+    const response = await post(production, inquiry({ photo }));
+    expect(response.status).toBe(400);
+    expect((await response.json<{ message: string }>()).message).toContain('photo');
+  }
+  expect(emails()).toEqual([]);
+});
+
 it('says so when email could not be sent', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   services({ resend: () => Response.json({ name: 'error' }, { status: 500 }) });
@@ -65,7 +97,7 @@ it('stops bots, floods and other websites before any email', async () => {
 it('rejects malformed requests', async () => {
   expect((await post(production, 'not json')).status).toBe(400);
   expect((await post(production, inquiry(), { headers: { 'Content-Type': 'text/plain' } })).status).toBe(415);
-  expect((await post(production, inquiry({ note: 'x'.repeat(20_000) }))).status).toBe(413);
+  expect((await post(production, inquiry({ note: 'x'.repeat(1_000_000) }))).status).toBe(413);
   expect(await (await post(production, inquiry({ name: '' }))).json()).toMatchObject({ fields: { name: expect.any(String) } });
 });
 
