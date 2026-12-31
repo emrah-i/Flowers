@@ -19,7 +19,6 @@ import { inquiry } from './fixtures';
 
 /** Every kind of bouquet in every ready-made look and size. */
 const designs: Design[] = types.flatMap(type => looks.flatMap((_, look) => type.sizes.map((_, size) => applyLook({ type: type.id, size, seed: 4, extras: [...type.extras] }, look))));
-const env = { EMAIL_FROM: 'Flowers <hello@flowers.example>', LEAD_EMAIL: 'owner@flowers.example' };
 /** A dome with everything a customer can write on it. */
 const personal = settle({ ...applyLook(firstDesign, 1), type: 'grand', size: 3, extras: ['card', 'crown'], metal: 'silver', letters: 'AŞK♥', banner: 'İyi ki doğdun Ayşe', note: 'С любовью, “Mira” & Ali!' });
 /** A box with every choice that was added last. */
@@ -252,7 +251,7 @@ describe('a request with a design', () => {
   it('puts the recipe and a link in both emails, and free text only in the owner’s', () => {
     const result = send({ note: 'Happy birthday, Elif' });
     if (!result.ok) throw new Error(result.message);
-    const [lead, confirmation] = inquiryEmails(env, result.data);
+    const [lead, confirmation] = inquiryEmails(result.data);
     expect(lead.subject).toContain('Custom Wrapped Bouquet');
     for (const { text } of [lead, confirmation]) {
       for (const { label, value } of recipe(firstDesign)) expect(text).toContain(`${label}: ${value}`);
@@ -265,7 +264,7 @@ describe('a request with a design', () => {
   it('sends words written on the flowers to the owner only, even inside the link', () => {
     const result = send({ design: encode(personal) });
     if (!result.ok) throw new Error(result.message);
-    const [lead, confirmation] = inquiryEmails(env, result.data);
+    const [lead, confirmation] = inquiryEmails(result.data);
     for (const words of [personal.letters, personal.banner, personal.note]) expect(lead.text).toContain(`“${words}”`);
     expect(lead.text).toContain(encode(personal));
     for (const words of [personal.letters, personal.banner, personal.note]) {

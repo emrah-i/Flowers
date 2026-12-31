@@ -76,7 +76,7 @@ The picture is a 3D render made in the browser. The page says so beside it. The 
 6. **Pictures.** Check that you can make what each one shows. They can go live as they are.
 7. **Domain.** `sefloral.com` and `www.sefloral.com` are set in `site.json` and `wrangler.json`. If the address changes, update both files. Add the domain to the same Cloudflare account before the first deploy.
 8. **Spam check.** Create a Cloudflare Turnstile widget. Put its public key in `turnstileSiteKey` and its secret in `.env.secrets`.
-9. **Email.** Verify your sending domain in Resend. `EMAIL_FROM` and `LEAD_EMAIL` are set to `hello@sefloral.com` in `wrangler.json`. Put a Resend API key in `.env.secrets` (`RESEND_API_KEY=` and `TURNSTILE_SECRET_KEY=`, one per line; Git ignores it). With both filled in, run `npx wrangler secret bulk .env.secrets --env production`. Never put either key in `wrangler.json`.
+9. **Email.** Verify your sending domain in Resend. The sender and inbox are both `hello@sefloral.com`, set in `src/server/email.ts`. Put a Resend API key in `.env.secrets` (`RESEND_API_KEY=` and `TURNSTILE_SECRET_KEY=`, one per line; Git ignores it). With both filled in, run `npx wrangler secret bulk .env.secrets --env production`. Never put either key in `wrangler.json`.
 10. **Publish.** `npm run deploy`, then send yourself one real request with each reply method.
 
 The production rate limit uses `namespace_id` 1005. It must be unique among the Workers in your Cloudflare account.

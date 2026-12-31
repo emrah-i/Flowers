@@ -1,10 +1,14 @@
 import { createSignal, onCleanup, onMount } from 'solid-js';
 import { site } from '../shared/content';
 import type { FieldErrors, FieldName } from '../shared/inquiry';
+import { preview } from './preview';
 import { loadTurnstile } from './turnstile';
 
 type Values = Record<FieldName, string>;
 type Reply = { message?: string; fields?: FieldErrors; preview?: boolean; refreshToken?: boolean; newKey?: boolean };
+
+/** The key only works on the live domain, and the local Worker doesn’t ask for a token. */
+const siteKey = preview || import.meta.env.DEV ? '' : site.turnstileSiteKey;
 
 /** Validation, spam check, sending and focus handling for the request form. `more` holds values that aren’t typed into the form. */
 export function createSubmission(validate: (values: Values) => FieldErrors, more: Record<string, () => string> = {}) {
@@ -23,7 +27,7 @@ export function createSubmission(validate: (values: Values) => FieldErrors, more
   onCleanup(() => removeWidget?.());
 
   async function startVerification(restart = false) {
-    if (!site.turnstileSiteKey || !widgetHost || (widgetStarted && !restart)) return;
+    if (!siteKey || !widgetHost || (widgetStarted && !restart)) return;
     widgetStarted = true;
     token = '';
     removeWidget?.();
@@ -31,7 +35,7 @@ export function createSubmission(validate: (values: Values) => FieldErrors, more
     try {
       const api = await loadTurnstile();
       const widget = api.render(widgetHost, {
-        sitekey: site.turnstileSiteKey,
+        sitekey: siteKey,
         action: 'inquiry',
         appearance: 'interaction-only',
         callback: value => { token = value; },
@@ -66,7 +70,7 @@ export function createSubmission(validate: (values: Values) => FieldErrors, more
     setErrors(found);
     const [first] = Object.keys(found);
     if (first) return focusField(form, first);
-    if (site.turnstileSiteKey && !token) {
+    if (siteKey && !token) {
       void startVerification();
       return void setMessage('We’re finishing a quick spam check. Please press the button again in a moment.');
     }
@@ -91,13 +95,13 @@ export function createSubmission(validate: (values: Values) => FieldErrors, more
         return;
       }
       if (reply.newKey) latest = undefined;
-      if (site.turnstileSiteKey) void startVerification(true);
+      if (siteKey) void startVerification(true);
       const [invalid] = Object.keys(reply.fields ?? {});
       setErrors(reply.fields ?? {});
       if (invalid) focusField(form, invalid);
       else setMessage(reply.message || `Something went wrong. Please try again, or email ${site.email}.`);
     } catch {
-      if (site.turnstileSiteKey) void startVerification(true);
+      if (siteKey) void startVerification(true);
       setMessage(`We couldn’t reach the server. Check your connection and try again, or email ${site.email}.`);
     } finally {
       setSending(false);

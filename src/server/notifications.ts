@@ -2,6 +2,7 @@ import { bouquets, price, requestItems, site } from '../shared/content';
 import { decode, encode, plain, recipe, typeOf, type Design } from '../shared/design';
 import type { Inquiry } from './inquiry';
 import { longDate } from '../shared/validate';
+import { emailFrom, leadEmail } from './email';
 import type { Env } from './env';
 
 const methodNames = { text: 'Text', whatsapp: 'WhatsApp', email: 'Email' };
@@ -14,7 +15,7 @@ export function replyLink({ method, contact }: Pick<Inquiry, 'method' | 'contact
 
 const designLink = (design: Design) => new URL(`/design?d=${encode(design)}`, site.url || 'http://localhost:8801').href;
 
-export function inquiryEmails(env: Pick<Env, 'EMAIL_FROM' | 'LEAD_EMAIL'>, data: Inquiry) {
+export function inquiryEmails(data: Inquiry) {
   const design = decode(data.design);
   const item = design ? `Custom ${typeOf(design).name}` : requestItems.find(entry => entry.id === data.item)!.name;
   const from = bouquets.find(entry => entry.id === data.item)?.from;
@@ -33,7 +34,7 @@ export function inquiryEmails(env: Pick<Env, 'EMAIL_FROM' | 'LEAD_EMAIL'>, data:
     ...(data.note ? ['', 'Notes:', data.note] : []),
   ];
   const lead = {
-    from: env.EMAIL_FROM, to: [env.LEAD_EMAIL],
+    from: emailFrom, to: [leadEmail],
     ...(data.method === 'email' ? { reply_to: data.contact } : {}),
     subject: `Flower request: ${item} for ${date}`,
     text: `${details.join('\n')}\n\nName: ${data.name}\nReply by: ${methodNames[data.method]}, ${data.contact}\nOpen: ${replyLink(data)}\n\nReference: ${data.key}`,
@@ -42,7 +43,7 @@ export function inquiryEmails(env: Pick<Env, 'EMAIL_FROM' | 'LEAD_EMAIL'>, data:
   // Only people who chose email gave us an address to confirm to. A stranger may have typed it, so it gets only choices, never free text.
   if (data.method !== 'email') return [lead];
   return [lead, {
-    from: env.EMAIL_FROM, to: [data.contact], reply_to: site.email,
+    from: emailFrom, to: [data.contact], reply_to: site.email,
     subject: 'We received your flower request',
     text: `${greeting}\n\nThank you for your request. We’ll reply within ${site.replyTime} to confirm the design, price, and time. Nothing is final until then.\n\n${choices(false).join('\n')}\n\nNeed to change something? Just reply to this email.\n\n${site.businessName}`,
   }];
@@ -51,7 +52,7 @@ export function inquiryEmails(env: Pick<Env, 'EMAIL_FROM' | 'LEAD_EMAIL'>, data:
 type Outcome = 'accepted' | 'changed' | 'unavailable';
 
 export async function sendInquiryEmails(env: Env, data: Inquiry): Promise<Outcome> {
-  const emails = inquiryEmails(env, data);
+  const emails = inquiryEmails(data);
   if (!data.photo) return post(env, 'emails/batch', `flowers/inquiry/${data.key}`, emails);
   // Resend can’t attach files to a batch, so with a photo each email goes by itself, the owner’s first.
   const [lead, confirmation] = emails;

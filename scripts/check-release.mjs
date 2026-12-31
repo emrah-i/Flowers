@@ -19,7 +19,6 @@ need(site.policiesConfirmed, 'Confirm the FAQ answers, reply time and what is in
 need(site.designerConfirmed, 'Check that you can make everything on the /design menu (src/shared/design.ts), then set designerConfirmed to true in site.json.');
 need(!placeholders.length, `Replace or approve ${placeholders.length} placeholder photos: set placeholder to false in photos.json.`);
 need(site.turnstileSiteKey, 'Add the public Turnstile key to site.json. The form stays off without it.');
-need(vars.EMAIL_FROM && vars.LEAD_EMAIL, 'Set EMAIL_FROM (a sender verified in Resend) and LEAD_EMAIL in wrangler.json.');
 need(ratelimits?.some(binding => binding.name === 'RATE_LIMITER'), 'Keep the RATE_LIMITER binding in wrangler.json.');
 
 if (issues.length) {

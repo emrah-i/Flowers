@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "flowers-website",
+  "name": "flowers",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-11-05",
   "workers_dev": false,
@@ -28,7 +28,7 @@
       }
     },
     "production": {
-      "name": "flowers-website",
+      "name": "flowers",
       "workers_dev": false,
       "preview_urls": false,
       "routes": [
@@ -36,10 +36,7 @@
         { "pattern": "www.sefloral.com", "custom_domain": true }
       ],
       "vars": {
-        "ENVIRONMENT": "production",
-        "SITE_URL": "https://sefloral.com",
-        "EMAIL_FROM": "SE Floral <hello@sefloral.com>",
-        "LEAD_EMAIL": "hello@sefloral.com"
+        "SITE_URL": "https://sefloral.com"
       },
       "secrets": {
         "required": ["RESEND_API_KEY", "TURNSTILE_SECRET_KEY"]

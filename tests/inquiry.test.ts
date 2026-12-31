@@ -1,10 +1,9 @@
 import { expect, it } from 'vitest';
+import { leadEmail } from '../src/server/email';
 import { inquiryEmails, replyLink } from '../src/server/notifications';
 import { site } from '../src/shared/content';
 import { validateInquiry, type Inquiry } from '../src/server/inquiry';
 import { inquiry } from './fixtures';
-
-const env = { EMAIL_FROM: 'Flowers <hello@flowers.example>', LEAD_EMAIL: 'owner@flowers.example' };
 const accept = (changes = {}): Inquiry => {
   const result = validateInquiry(inquiry(changes));
   if (!result.ok) throw new Error(JSON.stringify(result));
@@ -28,9 +27,9 @@ it('rejects unknown fields, wrong types and bad keys', () => {
 });
 
 it('sends the owner everything and lets them reply in one tap', () => {
-  const [lead, confirmation, ...rest] = inquiryEmails(env, accept());
+  const [lead, confirmation, ...rest] = inquiryEmails(accept());
   expect(rest).toEqual([]);
-  expect(lead).toMatchObject({ to: ['owner@flowers.example'], reply_to: 'ayse@example.com' });
+  expect(lead).toMatchObject({ to: [leadEmail], reply_to: 'ayse@example.com' });
   expect(lead.subject).toContain('Hand-Tied Bouquet');
   expect(lead.text).toContain('Blush and white, please');
   expect(confirmation).toMatchObject({ to: ['ayse@example.com'], reply_to: site.email });
@@ -38,14 +37,14 @@ it('sends the owner everything and lets them reply in one tap', () => {
 });
 
 it('never repeats free text to an address a stranger typed', () => {
-  const [, confirmation] = inquiryEmails(env, accept({ name: 'Win at http://spam.example', note: 'Click http://spam.example' }));
+  const [, confirmation] = inquiryEmails(accept({ name: 'Win at http://spam.example', note: 'Click http://spam.example' }));
   expect(confirmation.text).not.toContain('spam.example');
   expect(confirmation.text).toMatch(/^Hello,/);
 });
 
 it('emails only the owner when the customer prefers a phone', () => {
   const data = accept({ method: 'whatsapp', contact: '+90 532 123 45 67' });
-  expect(inquiryEmails(env, data)).toHaveLength(1);
+  expect(inquiryEmails(data)).toHaveLength(1);
   expect(replyLink(data)).toBe('https://wa.me/905321234567');
   expect(replyLink({ method: 'text', contact: '+13015550123' })).toBe('sms:+13015550123');
 });

@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { leadEmail } from '../src/server/email';
 import type { Env } from '../src/server/env';
 import { inquiry } from './fixtures';
 
@@ -8,7 +9,7 @@ vi.mock('../src/content/site.json', async original => ({
 const { app } = await import('../src/server/index');
 
 const production = {
-  ENVIRONMENT: 'production', SITE_URL: 'https://flowers.example', EMAIL_FROM: 'hello@flowers.example', LEAD_EMAIL: 'owner@flowers.example',
+  SITE_URL: 'https://flowers.example',
   RESEND_API_KEY: 'resend-key', TURNSTILE_SECRET_KEY: 'turnstile-key', RATE_LIMITER: { limit: async () => ({ success: true }) },
   ASSETS: { fetch: async () => new Response('page') },
 } as unknown as Env;
@@ -39,7 +40,7 @@ it('verifies the visitor, then emails the owner and the customer once', async ()
   expect(calls[0].url).toContain('turnstile');
   expect(emails()).toHaveLength(1);
   expect(emails()[0].init.headers).toMatchObject({ Authorization: 'Bearer resend-key', 'Idempotency-Key': `flowers/inquiry/${inquiry().key}` });
-  expect(JSON.parse(String(emails()[0].init.body)).map((email: { to: string[] }) => email.to[0])).toEqual(['owner@flowers.example', 'ayse@example.com']);
+  expect(JSON.parse(String(emails()[0].init.body)).map((email: { to: string[] }) => email.to[0])).toEqual([leadEmail, 'ayse@example.com']);
 });
 
 it('attaches an example photo to the owner’s email only', async () => {
@@ -49,7 +50,7 @@ it('attaches an example photo to the owner’s email only', async () => {
   // Resend can’t attach files to a batch, so each email goes by itself.
   expect(emails().map(call => call.url)).toEqual(['https://api.resend.com/emails', 'https://api.resend.com/emails']);
   const [lead, confirmation] = emails().map(call => JSON.parse(String(call.init.body)));
-  expect(lead).toMatchObject({ to: ['owner@flowers.example'], attachments: [{ filename: 'example.jpg', content: photo, content_type: 'image/jpeg' }] });
+  expect(lead).toMatchObject({ to: [leadEmail], attachments: [{ filename: 'example.jpg', content: photo, content_type: 'image/jpeg' }] });
   expect(confirmation.to).toEqual(['ayse@example.com']);
   expect(JSON.stringify(confirmation)).not.toContain(photo);
   expect(new Set(emails().map(call => (call.init.headers as Record<string, string>)['Idempotency-Key'])).size).toBe(2);
@@ -103,7 +104,7 @@ it('rejects malformed requests', async () => {
 
 it('refuses requests while production is not fully set up', async () => {
   const { calls } = services();
-  for (const name of ['RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'EMAIL_FROM', 'LEAD_EMAIL', 'RATE_LIMITER'] as const) {
+  for (const name of ['RESEND_API_KEY', 'TURNSTILE_SECRET_KEY', 'RATE_LIMITER'] as const) {
     expect((await post({ ...production, [name]: undefined }, inquiry())).status).toBe(503);
   }
   expect(calls).toEqual([]);
