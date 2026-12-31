@@ -9,7 +9,6 @@ vi.mock('../src/content/site.json', async original => ({
 const { app } = await import('../src/server/index');
 
 const production = {
-  SITE_URL: 'https://flowers.example',
   RESEND_API_KEY: 'resend-key', TURNSTILE_SECRET_KEY: 'turnstile-key', RATE_LIMITER: { limit: async () => ({ success: true }) },
   ASSETS: { fetch: async () => new Response('page') },
 } as unknown as Env;

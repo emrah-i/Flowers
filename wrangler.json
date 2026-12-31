@@ -35,9 +35,6 @@
         { "pattern": "sefloral.com", "custom_domain": true },
         { "pattern": "www.sefloral.com", "custom_domain": true }
       ],
-      "vars": {
-        "SITE_URL": "https://sefloral.com"
-      },
       "secrets": {
         "required": ["RESEND_API_KEY", "TURNSTILE_SECRET_KEY"]
       },

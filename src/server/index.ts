@@ -42,7 +42,7 @@ app.post('/api/inquiries', bodyLimit({
   // Only a staging Worker on this computer may accept requests without sending email.
   const local = env.ENVIRONMENT === 'staging' && isLocalHost(url.hostname);
   const origin = context.req.header('Origin') ?? '';
-  if (local ? !isLocalOrigin(origin) : origin !== (env.SITE_URL || url.origin)) {
+  if (local ? !isLocalOrigin(origin) : origin !== url.origin) {
     return context.json({ message: 'Send the form from our website.' }, 403);
   }
   if (context.req.header('Content-Type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
