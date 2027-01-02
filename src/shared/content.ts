@@ -7,16 +7,17 @@ export const photo = (id: PhotoId) => photoList[id];
 
 type Review = { name: string; occasion?: string; text: string };
 export const site = { ...siteConfig, reviews: siteConfig.reviews as Review[] };
-export const telephone = site.phone && `tel:${site.phone.replace(/[^+\d]/g, '').replace(/^(\d{10})$/, '+1$1')}`;
 
 export type Bouquet = { id: string; name: string; from: number; photo: PhotoId; line: string };
 export const bouquets = bouquetList as Bouquet[];
 export const price = (amount: number) => `$${amount.toLocaleString('en-US')}`;
 export const lowestPrice = Math.min(...bouquets.map(item => item.from));
 
-/** What the request form offers: every bouquet, then the open-ended choices. */
+/** What the request form offers: every bouquet, the two flowers that only the top of the page shows, then the open-ended choices. */
 export const requestItems = [
   ...bouquets.map(({ id, name }) => ({ id, name })),
+  { id: 'tulips', name: 'Tulip Bouquet' },
+  { id: 'lilies', name: 'Lily Bouquet' },
   { id: 'celebration', name: 'Wedding or event flowers' },
   { id: 'other', name: 'Something else' },
 ];
@@ -47,9 +48,10 @@ export const pages = {
     title: `Hand-Tied Bouquets and Wedding Flowers in the DMV | ${site.businessName}`,
     description: `Bouquets, rose boxes, flower baskets, engagement flowers, and wedding flowers made by hand for ${site.area}. From ${price(lowestPrice)}, with pickup or delivery.`,
   },
-  '/design': {
-    title: `Design Your Own Bouquet | ${site.businessName}`,
-    description: 'Choose the flowers, greenery, ribbon, and paper, box, or basket, and watch your bouquet come together.',
-  },
+  // DESIGNER OFF: its title and description.
+  // '/design': {
+  //   title: `Design Your Own Bouquet | ${site.businessName}`,
+  //   description: 'Choose the flowers, greenery, ribbon, and paper, box, or basket, and watch your bouquet come together.',
+  // },
   '/404': { title: `Page Not Found | ${site.businessName}`, description: 'This page doesn’t exist.' },
 };

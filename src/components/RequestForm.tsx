@@ -45,7 +45,8 @@ export function RequestForm(props: { design?: string }) {
             <option value="" selected={!selectedItem()}>Choose one</option>
             <For each={requestItems}>{item => <option value={item.id} selected={selectedItem() === item.id}>{item.name}</option>}</For>
           </select>
-          <Show when={from()} fallback={<p class="field-note">Rather choose each flower? <a class="inline-link" href="/design">Design your own</a></p>}>{amount => <p class="field-hint">From {price(amount())}</p>}</Show>
+          {/* DESIGNER OFF: this Show had fallback={<p class="field-note">Rather choose each flower? <a class="inline-link" href="/design">Design your own</a></p>}. */}
+          <Show when={from()}>{amount => <p class="field-hint">From {price(amount())}</p>}</Show>
         </Field></Show>
         <Field name="date" label="When do you need them?" error={form.errors().date}>
           <input id="date" name="date" type="date" class="control" required min={today()} {...invalid('date', form.errors().date)} />

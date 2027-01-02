@@ -6,14 +6,16 @@ Single-page SolidJS site on a Hono Cloudflare Worker. Setup, content and launch 
 
 - Everything stated must be true. No invented reviews, counts, awards or "our past work" captions on stock photos. Reviews appear only once they are real.
 - The audience is broad, and the site quietly welcomes Turkish families. Keep Turkish to short labels marked `lang="tr"`. Never announce the audience in the copy.
-- One main action: "Request Flowers", always the only filled button beside it. The owner wants the bouquet designer easy to find too, so quiet links and outlined buttons to it are welcome.
+- One main action: "Request Flowers", always the only filled button beside it. Other links and outlined buttons lead to a part of the page, such as the bouquets.
 - Keep the form short. One contact field follows the chosen reply method.
 - `src/shared` runs in the browser, the prerender and the Worker, so nothing there may use `import.meta.env` or `window`.
 - The security policy blocks inline styles. Use classes, not `style` attributes.
 - Import Font Awesome icons by name in `Icon.tsx`. Load anything heavy or rarely used on demand.
 - Confirmation emails go to an address a stranger typed. Never put free text from the form in them.
 - Headings use PT Serif Bold Italic, chosen to go with the logo’s lettering. Elsie stays only for capitals printed on ribbon in the designer, so saved designs keep their look.
-- `/design`, the bouquet designer, is linked across the home page at the owner’s request. Search engines may list it.
+- The bouquet designer is turned off at the owner’s request (January 2027), but its code stays. Everything that led to it is commented out and marked `DESIGNER OFF`, and the Worker sends `/design` to the home page. Don’t link to it, delete it or turn it back on without asking. The designer rules below still hold for its code.
+- The owner had the business phone number taken off the site. Don’t add one. Customers still choose how we reply, so the form keeps its text and WhatsApp options.
+- Some flowers in the home page pictures come from CC BY 4.0 scans. Keep `PictureCredits` while those pictures are used.
 - The designer’s live picture and saved pictures always carry the SE monogram and sefloral.com.
 - Every flower picture on the home page is a render of something on the designer’s menu, and the page says so. Match each one to the words beside it.
 - The hero opens with one of the three flowers people like best (roses, tulips, lilies), a different one each day, and shows the other two next. They come first in `heroes.json`. The build makes a home page for each in `/start`, and the Worker serves the day’s at `/`. Pick in `src/shared/daily.ts`, never in the browser, which would flash the wrong one.
@@ -29,4 +31,4 @@ Single-page SolidJS site on a Hono Cloudflare Worker. Setup, content and launch 
 
 ## Before you finish
 
-Run `npm run test:all`, then look at the page, and `/design` if you touched it, at 390, 820 and 1440 px.
+Run `npm run test:all`, then look at the page at 390, 820 and 1440 px.

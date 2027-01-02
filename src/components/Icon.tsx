@@ -1,7 +1,7 @@
 import type { IconDefinition } from '@fortawesome/free-solid-svg-icons';
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
 import {
-  faArrowRight, faCheck, faChevronDown, faCommentDots, faEnvelope, faImage, faPhone, faPlus, faStore, faTruck,
+  faArrowRight, faCheck, faChevronDown, faCommentDots, faEnvelope, faImage, faPlus, faStore, faTruck,
 } from '@fortawesome/free-solid-svg-icons';
 
 // Import icons by name only. Everything not listed here is dropped from the build.
@@ -11,7 +11,6 @@ const icons = {
   chevron: faChevronDown,
   delivery: faTruck,
   email: faEnvelope,
-  phone: faPhone,
   photo: faImage,
   pickup: faStore,
   plus: faPlus,

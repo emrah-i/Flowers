@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { leadEmail } from '../src/server/email';
 import type { Env } from '../src/server/env';
 import heroes from '../src/content/heroes.json';
+import { requestItems } from '../src/shared/content';
 import { favorites, pickFor, shopDay, startPath, turnsFrom } from '../src/shared/daily';
 import { inquiry } from './fixtures';
 
@@ -137,6 +138,7 @@ it('opens the home page with the bouquet of the day', async () => {
 
 it('opens with roses, tulips or lilies, then shows the other two before anything else', () => {
   expect(heroes.slice(0, favorites).map(item => item.id)).toEqual(['long-stem-roses', 'tulips', 'lilies']);
+  for (const { item } of heroes) expect(requestItems.map(({ id }) => id)).toContain(item);
   for (let day = 20_000; day < 20_100; day++) {
     const first = pickFor(day);
     expect(first).toBeLessThan(favorites);
@@ -154,6 +156,14 @@ it('shows every opening bouquet in turn, never the same one two days running', (
   // Midnight in Maryland, in winter and in summer.
   expect(shopDay(new Date('2027-01-02T04:59:00Z'))).toBe(shopDay(new Date('2027-01-01T12:00:00Z')));
   expect(shopDay(new Date('2027-07-02T04:01:00Z'))).toBe(shopDay(new Date('2027-07-01T12:00:00Z')) + 1);
+});
+
+it('sends designer links to the home page while the designer is off', async () => {
+  for (const path of ['/design', '/design/', '/design.html', '/design?d=1.box.1.rose_blush_20']) {
+    const response = await app.request(`https://flowers.example${path}`, {}, production);
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('/');
+  }
 });
 
 it('redirects www to the main address and serves the site', async () => {

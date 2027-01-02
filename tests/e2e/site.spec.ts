@@ -58,7 +58,7 @@ async function lineup(page: Page) {
   const first = Number(await page.locator('.hero').getAttribute('data-first'));
   return turnsFrom(first).map(index => names[index]);
 }
-const showing = (page: Page, name: string, timeout = 5000) => expect(page.locator('.hero-bouquet.active')).toHaveAttribute('alt', `${name}, made in our designer`, { timeout });
+const showing = (page: Page, name: string, timeout = 5000) => expect(page.locator('.hero-bouquet.active')).toHaveAttribute('alt', name, { timeout });
 
 test('the hero opens with the bouquet of the day', async ({ page }) => {
   const problems = await open(page);
@@ -72,7 +72,7 @@ test('the hero opens with the bouquet of the day', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('the hero shows another bouquet and opens it in the designer', async ({ page }) => {
+test('the hero shows another bouquet and requests it', async ({ page }) => {
   const problems = await open(page);
   const pick = page.getByRole('button', { name: 'Flower Basket' });
   await pick.click();
@@ -81,8 +81,8 @@ test('the hero shows another bouquet and opens it in the designer', async ({ pag
   await expect(page.locator('.hero-bouquet.active')).toHaveCSS('opacity', '1');
   await expect(page.locator('.hero-names p.active')).toContainText('From $');
   expect(problems).toEqual([]);
-  await page.getByRole('link', { name: 'Make it yours' }).click();
-  await expect(page).toHaveURL(/\/design\?d=\d\.basket\./);
+  await page.locator('.hero').getByRole('link', { name: 'Request this Flower Basket' }).click();
+  await expect(page.getByLabel('What would you like?')).toHaveValue('basket');
 });
 
 test('the hero moves on by itself, and waits longer on a bouquet someone chooses', async ({ page }) => {
@@ -107,10 +107,26 @@ test('the hero stays still for people who ask for less motion', async ({ page })
 
 test('a bouquet card fills in the form', async ({ page }) => {
   await open(page);
-  await page.getByRole('link', { name: 'Request this Rose Box' }).click();
+  await page.locator('.bouquets').getByRole('link', { name: 'Request this Rose Box' }).click();
   await expect(page.getByLabel('What would you like?')).toHaveValue('rose-box');
   await expect(page.locator('.field-hint')).toHaveText('From $140');
   await expectOnScreen(page.locator('.field-hint'));
+});
+
+test('people with their own idea are taken to the form', async ({ page }) => {
+  await open(page);
+  await page.getByRole('link', { name: 'Tell Us Your Idea' }).click();
+  await expect(page.getByLabel('What would you like?')).toHaveValue('other');
+  await expectOnScreen(page.getByLabel('What would you like?'));
+});
+
+test('designer links lead home, and no designer link or phone number shows', async ({ page }) => {
+  await page.goto('/design?d=1.box.1');
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await open(page);
+  await expect(page.locator('a[href*="/design"], a[href^="tel:"]')).toHaveCount(0);
+  // The pictures use scans that must be credited.
+  await expect(page.locator('.picture-credits li')).toHaveCount(9);
 });
 
 test('asks for a ZIP code only for delivery', async ({ page }) => {
@@ -207,7 +223,7 @@ test('links on the page scroll there without changing the address', async ({ pag
   await expect(target).toBeFocused();
   expect(new URL(page.url()).hash).toBe('');
   // A link from another page still lands in the right place.
-  await page.goto('/design');
+  await page.goto('/nothing-here');
   await page.goto('/#request');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('#request')).toBeInViewport();

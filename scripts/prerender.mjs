@@ -16,7 +16,7 @@ const analytics = token
 
 const listed = [];
 await mkdir(new URL('start/', output), { recursive: true });
-for (const [path, file, firstHero] of [['/', 'index.html'], ['/design', 'design.html'], ['/404', '404.html'], ...startPages.map((start, index) => ['/', `${start.slice(1)}.html`, index])]) {
+for (const [path, file, firstHero] of [['/', 'index.html'], /* DESIGNER OFF: ['/design', 'design.html'], */ ['/404', '404.html'], ...startPages.map((start, index) => ['/', `${start.slice(1)}.html`, index])]) {
   const page = renderPage(path, firstHero);
   const head = [
     `<meta name="description" content="${escape(page.description)}" />`,
@@ -25,10 +25,13 @@ for (const [path, file, firstHero] of [['/', 'index.html'], ['/design', 'design.
     ...page.preload.map(image => `<link rel="preload" as="image" imagesrcset="${escape(image.srcset)}" imagesizes="${escape(image.sizes)}"${image.media ? ` media="${escape(image.media)}"` : ''} fetchpriority="high" />`),
     ...fonts.map(name => `<link rel="preload" href="/assets/${name}" as="font" type="font/woff2" crossorigin />`),
     '<meta property="og:type" content="website" />',
+    `<meta property="og:site_name" content="${escape(page.siteName)}" />`,
     `<meta property="og:title" content="${escape(page.title)}" />`,
     `<meta property="og:description" content="${escape(page.description)}" />`,
     page.canonical && `<meta property="og:url" content="${escape(page.canonical)}" />`,
     page.image && `<meta property="og:image" content="${escape(page.image)}" />`,
+    page.image && `<meta property="og:image:alt" content="${escape(page.imageAlt)}" />`,
+    page.image && '<meta name="twitter:card" content="summary_large_image" />',
     page.schema && `<script type="application/ld+json">${JSON.stringify(page.schema).replaceAll('<', '\\u003c')}</script>`,
   ].filter(Boolean).join('\n    ');
   const html = template

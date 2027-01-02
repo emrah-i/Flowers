@@ -6,6 +6,8 @@ const chromium = { launchOptions: { args: process.platform === 'darwin' ? ['--us
 // Runs against the real Worker in staging mode, so routing, headers and validation are the ones that ship.
 export default defineConfig({
   testDir: 'tests/e2e',
+  // DESIGNER OFF: its page can’t be opened, so its browser tests wait here.
+  testIgnore: '**/design.spec*.ts',
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://localhost:8801', trace: 'retain-on-failure' },

@@ -8,13 +8,14 @@ import { Logo } from './components/Logo';
 import { MobileBar } from './components/MobileBar';
 import { Petals } from './components/Petals';
 import { Photo } from './components/Photo';
+import { PictureCredits } from './components/PictureCredits';
 import { RequestForm } from './components/RequestForm';
 import { Reviews } from './components/Reviews';
 import { Bow, LongRibbon, RingsOnRibbon, Underlined } from './components/Ribbon';
-import heroes from './content/heroes.json';
+// DESIGNER OFF: import heroes from './content/heroes.json';
 import { revealOnScroll, scrollLinks } from './lib/motion';
 import { selectItem } from './lib/selection';
-import { bouquets, celebration, price, site, steps, telephone } from './shared/content';
+import { bouquets, celebration, price, site, steps } from './shared/content';
 
 function Bouquets() {
   return <section id="bouquets" aria-labelledby="bouquets-title">
@@ -36,22 +37,25 @@ function Bouquets() {
           </div>
         </li>}</For>
       </ul>
-      <p class="picture-note">These are computer pictures from our designer. Real flowers vary in shape and shade.</p>
+      <p class="picture-note">These are computer pictures. Real flowers vary in shape and shade.</p>
+      <PictureCredits />
       <div class="design-own" data-reveal>
         <div class="design-own-pictures" aria-hidden="true">
           <For each={['basket', 'round-wrap', 'box']}>{name => <img src={`/images/design-${name}.webp`} width="200" height="235" alt="" loading="lazy" />}</For>
         </div>
         <div>
           <h3>Have Your Own Idea?</h3>
-          <p>Choose the flowers, then a basket, a box, or paper with a pointed or round edge, and watch a computer picture of your bouquet come together.</p>
+          <p>Tell us the flowers, the colors, and whether you’d like a basket, a box, or paper. You can add a photo of a bouquet you love, too.</p>
+          {/* DESIGNER OFF: <p>Choose the flowers, then a basket, a box, or paper with a pointed or round edge, and watch a computer picture of your bouquet come together.</p> */}
         </div>
-        <a class="button button-quiet" href="/design">Design Your Own Bouquet</a>
+        <a class="button button-quiet" href="#request" onClick={() => selectItem('other')}>Tell Us Your Idea</a>
+        {/* DESIGNER OFF: <a class="button button-quiet" href="/design">Design Your Own Bouquet</a> */}
       </div>
     </div>
   </section>;
 }
 
-const bridalDesign = heroes.find(item => item.id === 'bridal')!.design;
+// DESIGNER OFF: const bridalDesign = heroes.find(item => item.id === 'bridal')!.design;
 function Celebrations() {
   return <section id="celebrations" class="celebrations-section" aria-labelledby="celebrations-title">
     <div class="shell section celebrations">
@@ -69,7 +73,8 @@ function Celebrations() {
           </div>}</For>
         </dl>
         <a class="button button-primary" href="#request" onClick={() => selectItem('celebration')}>Plan Celebration Flowers</a>
-        <p class="design-line">Have a bridal bouquet in mind? <a class="inline-link" href={`/design?d=${bridalDesign}`}>Design it yourself</a></p>
+        <p class="design-line">Only need the bridal bouquet? <a class="inline-link" href="#request" onClick={() => selectItem('bridal')}>Request it by itself</a></p>
+        {/* DESIGNER OFF: <p class="design-line">Have a bridal bouquet in mind? <a class="inline-link" href={`/design?d=${bridalDesign}`}>Design it yourself</a></p> */}
       </div>
     </div>
   </section>;
@@ -80,9 +85,7 @@ function Questions() {
     <div class="shell section questions" data-reveal="each">
       <div>
         <h2 id="questions-title">Good to <Underlined>Know</Underlined></h2>
-        <p class="after-heading">Something else on your mind? {telephone
-          ? <>Call or text <a class="inline-link" href={telephone}>{site.phone}</a>.</>
-          : <>Email <a class="inline-link" href={`mailto:${site.email}`}>{site.email}</a>.</>}</p>
+        <p class="after-heading">Something else on your mind? Email <a class="inline-link" href={`mailto:${site.email}`}>{site.email}</a>.</p>
       </div>
       <Faq />
     </div>
@@ -114,7 +117,6 @@ function Footer() {
         <p>When you send a request, we use your name, contact details, and notes to reply and prepare your order. Cloudflare hosts this site and helps block spam, and Resend delivers the email to us. We don’t sell your details, use advertising cookies, or add you to a mailing list. To have your details deleted, email {site.email}.</p>
       </Fold>
       <ul role="list" class="footer-contact">
-        <Show when={telephone}><li><a class="text-link" href={telephone}>{site.phone}</a></li></Show>
         <li><a class="text-link" href={`mailto:${site.email}`}>{site.email}</a></li>
         <Show when={site.instagram}><li><a class="text-link" href={site.instagram} rel="noopener">Instagram</a></li></Show>
       </ul>
@@ -132,21 +134,23 @@ function NotFound() {
   </main>;
 }
 
-/** Shown until the bouquet designer loads. The designer replaces it in the browser. */
-function DesignPlaceholder() {
-  return <main id="main" class="not-found">
-    <a href="/" aria-label={`${site.businessName} home`}><Logo /></a>
-    <h1>Design Your Bouquet</h1>
-    <p id="designer-status">Gathering the flowers…</p>
-    <noscript><p>The designer needs JavaScript. You can also email us at {site.email}.</p></noscript>
-  </main>;
-}
-
-export const isDesigner = (path: string) => /^\/design(?:\/|\.html)?$/.test(path);
+// DESIGNER OFF: the page at /design.
+// /** Shown until the bouquet designer loads. The designer replaces it in the browser. */
+// function DesignPlaceholder() {
+//   return <main id="main" class="not-found">
+//     <a href="/" aria-label={`${site.businessName} home`}><Logo /></a>
+//     <h1>Design Your Bouquet</h1>
+//     <p id="designer-status">Gathering the flowers…</p>
+//     <noscript><p>The designer needs JavaScript. You can also email us at {site.email}.</p></noscript>
+//   </main>;
+// }
+//
+// export const isDesigner = (path: string) => /^\/design(?:\/|\.html)?$/.test(path);
 
 export default function App(props: { path: string; firstHero?: number }) {
   onMount(() => { for (const stop of [scrollLinks(), revealOnScroll()]) onCleanup(stop); });
-  return <Show when={props.path === '/' || props.path === '/index.html'} fallback={isDesigner(props.path) ? <DesignPlaceholder /> : <NotFound />}>
+  // DESIGNER OFF: the fallback was {isDesigner(props.path) ? <DesignPlaceholder /> : <NotFound />}.
+  return <Show when={props.path === '/' || props.path === '/index.html'} fallback={<NotFound />}>
     <a href="#main" class="skip-link">Skip to content</a>
     <Header />
     <main id="main" tabindex="-1">

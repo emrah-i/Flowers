@@ -2,7 +2,7 @@
 
 A flower shop site: bouquets with starting prices, wedding and engagement flowers, and a request form. One page, built with SolidJS, Vite and Tailwind CSS 4, and prerendered to HTML. A Hono Worker on Cloudflare serves it and sends each request by email through Resend.
 
-Live address: https://sefloral.com (not published yet).
+Live address: https://sefloral.com A push to `main` builds and publishes it through Cloudflare, without the checks in `npm run deploy`, so run the tests first.
 
 ## Preview it
 
@@ -31,7 +31,7 @@ This runs the type check, the unit and server tests, and browser tests on deskto
 
 | To change | Edit |
 | --- | --- |
-| Name, phone, email, area, reply time, reviews | `src/content/site.json` |
+| Name, email, area, reply time, reviews | `src/content/site.json` |
 | Bouquets and prices | `src/content/bouquets.json` |
 | Wedding and engagement flowers | `celebration` in `src/shared/content.ts` |
 | Questions, steps and other page text | `src/shared/content.ts`, `src/App.tsx` |
@@ -46,7 +46,7 @@ Reviews stay hidden until you add real ones: `{ "name": "…", "occasion": "…"
 
 ### Pictures
 
-Every flower picture on the home page is made by the bouquet designer, so it shows something on the menu. The page says they are computer pictures. To change one, edit `scenes` in `scripts/designer/thumbnails.ts`, then run `node scripts/designer/thumbnails.mjs scene:rose-box` (or `scene` for all of them), and update its `alt` in `src/content/photos.json`. `share` is the picture people see when someone sends a link to the site.
+Every flower picture on the home page is made by the bouquet designer, so it shows something on the menu. The page says they are computer pictures. Some flowers come from 3D scans shared under CC BY 4.0, so keep the credits under the bouquets (`src/content/picture-credits.json`) while the pictures are used. To change one, edit `scenes` in `scripts/designer/thumbnails.ts`, then run `node scripts/designer/thumbnails.mjs scene:rose-box` (or `scene` for all of them), and update its `alt` in `src/content/photos.json`. `share` is the picture people see when someone sends a link to the site.
 
 To use your own photos instead, name each file after an id in `photos.json` (for example `rose-box.jpg`), then:
 
@@ -57,6 +57,8 @@ npm run photos:prepare -- /folder/with/your/photos
 This writes the web sizes (it needs `ffmpeg`). Update `alt`, remove `render`, and once most are real photos, change the note under the bouquets in `src/App.tsx`.
 
 ## The bouquet designer
+
+**It is turned off for now** (January 2027). All of its code is still here, and its unit tests still run. Only the places where the site leads to it are commented out, each marked `DESIGNER OFF`, and `/design` sends people to the home page. To bring it back, search the project for `DESIGNER OFF` and undo each one: put the commented line back, and remove what replaced it. The rest of this section describes it when it is on.
 
 `/design` lets a customer build a bouquet and see it as they go, from the side, from above, or freely turned and zoomed: thirteen types from a single stem to a grand dome, up to four flowers or colors, greenery, filler, six ways to fold the paper, boxes, bags, vases and baskets, ribbons, letters, a printed ribbon and extras. `designer.md` explains every choice. The home page links to it from the menu, the top, the bouquets, the celebrations and the form. Search engines may list it once the site is live. The address holds the whole design, so a copied link opens the same bouquet. Its request form sends you the recipe, that link, and an example photo if they add one.
 
@@ -72,10 +74,10 @@ The picture is a 3D render made in the browser. The page says so beside it. The 
 `npm run deploy` refuses to publish until every item below is done, and prints what is missing.
 
 1. **Logo.** Done. The originals are in `../Logos`. The site uses `public/images/logo.webp`, trimmed from `Logo Trans.png`, and the icons in `public`.
-2. **Contact details.** Done. `hello@sefloral.com` and (301) 799-8615 are set in `site.json`. Leave `phone` empty to hide every call link.
+2. **Contact details.** Done. `hello@sefloral.com` is set in `site.json`. The site shows no phone number.
 3. **Prices.** Done. Every "from" price in `src/content/bouquets.json` is confirmed.
 4. **Promises.** Done. The FAQ, steps and celebrations in `src/shared/content.ts`, the reply time in `site.json`, and the privacy note in `src/App.tsx` are confirmed. Check again whenever you change them.
-5. **Designer menu.** Done. Everything on the `/design` menu is confirmed. Check again whenever you add to it, and turn off anything you can’t make in `src/content/availability.json`.
+5. **Designer menu.** Only when the designer is on. Everything on the `/design` menu is confirmed. Check again whenever you add to it, and turn off anything you can’t make in `src/content/availability.json`.
 6. **Pictures.** Check that you can make what each one shows. They can go live as they are.
 7. **Domain.** `sefloral.com` and `www.sefloral.com` are set in `site.json` and `wrangler.json`. If the address changes, update both files. Add the domain to the same Cloudflare account before the first deploy.
 8. **Spam check.** Create a Cloudflare Turnstile widget. Put its public key in `turnstileSiteKey` and its secret in `.env.secrets`.

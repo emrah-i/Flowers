@@ -14,11 +14,13 @@ export function renderPage(path: keyof typeof pages, firstHero = 0) {
   const canonical = site.url && path !== '/404' ? new URL(path, site.url).href : '';
   return {
     ...pages[path],
+    siteName: site.businessName,
     html: renderToString(() => <App path={path} firstHero={firstHero} />),
     hydration: generateHydrationScript(),
     canonical,
     noindex: preview || !canonical,
     image: canonical ? new URL('/images/share.jpg', canonical).href : '',
+    imageAlt: 'Blush garden roses and burgundy ranunculus in pink paper with a burgundy bow',
     preload: home ? [{ srcset: heroSources(heroes[firstHero].id), sizes: heroSizes, media: '' }] : [],
     schema: home && canonical ? {
       '@context': 'https://schema.org',
@@ -27,7 +29,6 @@ export function renderPage(path: keyof typeof pages, firstHero = 0) {
       url: canonical,
       logo: new URL('/icon-512.png', canonical).href,
       email: site.email,
-      telephone: site.phonePlaceholder ? undefined : site.phone || undefined,
       areaServed: site.area,
       priceRange: `From $${lowestPrice}`,
       makesOffer: site.pricesConfirmed ? bouquets.map(item => ({
